@@ -1,0 +1,54 @@
+package com.fianceapp.api.scoringconfiguration.infrastructure.persistence.adapter;
+
+import com.fianceapp.api.scoringconfiguration.application.repository.CriterionRepository;
+import com.fianceapp.api.scoringconfiguration.application.service.CriterionService;
+import com.fianceapp.api.scoringconfiguration.domain.model.Criterion;
+import com.fianceapp.api.scoringconfiguration.infrastructure.persistence.entity.CriterionJpaEntity;
+import com.fianceapp.api.scoringconfiguration.infrastructure.persistence.repository.SpringDataCriterionRepository;
+import org.springframework.stereotype.Repository;
+
+import java.util.List;
+
+@Repository
+public class CriterionPersistenceAdapter implements CriterionRepository {
+
+    public final SpringDataCriterionRepository springDataCriterionRepository;
+
+    public CriterionPersistenceAdapter(SpringDataCriterionRepository springDataCriterionRepository) {
+        this.springDataCriterionRepository = springDataCriterionRepository;
+    }
+
+    @Override
+    public boolean existByCode(String code) {
+        return springDataCriterionRepository.existsByCode(code);
+    }
+
+    @Override
+    public List<Criterion> findAll() {
+        return springDataCriterionRepository.findAll()
+                .stream()
+                .map(entity -> new Criterion(
+                        entity.getId(),
+                        entity.getCode(),
+                        entity.getName(),
+                        entity.getDescription()
+                )).toList();
+    }
+
+    @Override
+    public Criterion save(Criterion criterion) {
+        CriterionJpaEntity entity = new CriterionJpaEntity(
+                criterion.getCode(),
+                criterion.getName(),
+                criterion.getDescription()
+        );
+
+        CriterionJpaEntity savedEntity = springDataCriterionRepository.save(entity);
+        return new Criterion(
+                savedEntity.getId(),
+                savedEntity.getCode(),
+                savedEntity.getName(),
+                savedEntity.getDescription()
+        );
+    }
+}
