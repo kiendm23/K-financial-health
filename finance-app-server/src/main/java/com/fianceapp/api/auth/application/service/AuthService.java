@@ -19,7 +19,7 @@ import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.Objects;
 
-public class AuthService implements SignInUseCase, SignUpUseCase, RefreshTokenUseCase, SignOutUseCase {
+public class AuthService implements AuthUseCase {
     private final AccountGateway accounts;
     private final RefreshTokenRepository refreshTokens;
     private final PasswordHasher passwords;
@@ -69,11 +69,16 @@ public class AuthService implements SignInUseCase, SignUpUseCase, RefreshTokenUs
         }
         return transactions.required(() -> {
             LocalDateTime now = LocalDateTime.now(clock);
+
             RefreshToken oldToken = refreshTokens.findByToken(refreshToken)
                     .filter(token -> token.isUsableAt(now))
                     .orElseThrow(AuthService::invalidRefreshToken);
-            Account account = accounts.findById(oldToken.userId()).orElseThrow(AuthService::invalidRefreshToken);
+
+            Account account = accounts.findById(oldToken.userId())
+                    .orElseThrow(AuthService::invalidRefreshToken);
+
             requireActive(account);
+
             if (!refreshTokens.revokeIfUsable(refreshToken, now)) {
                 throw invalidRefreshToken();
             }
