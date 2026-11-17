@@ -8,6 +8,8 @@ public interface CriterionRepository {
 
     boolean existByCode(String code);
 
+    boolean existsById(Long id);
+
     Criterion save(Criterion criterion);
 
     List<Criterion> findAll();

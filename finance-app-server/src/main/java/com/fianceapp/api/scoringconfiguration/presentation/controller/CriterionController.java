@@ -10,12 +10,14 @@ import com.fianceapp.api.scoringconfiguration.presentation.dto.CreateCriterionHt
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
 @RestController
 @RequestMapping("/api/criteria")
+@PreAuthorize("hasRole('ADMIN')")
 public class CriterionController {
 
     private final CriterionUseCase criterionUseCase;

@@ -4,7 +4,7 @@ import lombok.Getter;
 
 @Getter
 public final class Criterion {
-    private final  Long id;
+    private final Long id;
     private final String code;
     private final String name;
     private final String description;
@@ -47,5 +47,4 @@ public final class Criterion {
             );
         }
     }
-
 }

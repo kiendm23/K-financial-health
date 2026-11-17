@@ -1,7 +1,6 @@
 package com.fianceapp.api.scoringconfiguration.infrastructure.persistence.adapter;
 
 import com.fianceapp.api.scoringconfiguration.application.repository.CriterionRepository;
-import com.fianceapp.api.scoringconfiguration.application.service.CriterionService;
 import com.fianceapp.api.scoringconfiguration.domain.model.Criterion;
 import com.fianceapp.api.scoringconfiguration.infrastructure.persistence.entity.CriterionJpaEntity;
 import com.fianceapp.api.scoringconfiguration.infrastructure.persistence.repository.SpringDataCriterionRepository;
@@ -21,6 +20,11 @@ public class CriterionPersistenceAdapter implements CriterionRepository {
     @Override
     public boolean existByCode(String code) {
         return springDataCriterionRepository.existsByCode(code);
+    }
+
+    @Override
+    public boolean existsById(Long id) {
+        return springDataCriterionRepository.existsById(id);
     }
 
     @Override
