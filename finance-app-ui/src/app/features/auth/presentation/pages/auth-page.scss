@@ -1,0 +1,255 @@
+:host {
+  display: block;
+}
+.auth-card {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 440px;
+  padding: 36px;
+  border: 1px solid #d1d5db;
+  border-radius: 14px;
+  background: white;
+}
+.auth-tabs {
+  display: flex;
+  margin-bottom: 24px;
+  border-bottom: 1px solid #d1d5db;
+}
+.auth-tab {
+  flex: 1;
+  padding: 12px 4px;
+  margin-bottom: -1px;
+  border-bottom: 2px solid transparent;
+  color: #52647d;
+  font-size: 14px;
+  line-height: 1.5;
+  text-align: center;
+  text-decoration: none;
+}
+.auth-tab.active {
+  border-bottom-color: #111827;
+  color: #111827;
+  font-weight: 600;
+}
+fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.field {
+  margin-bottom: 20px;
+}
+.field label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+.field input {
+  box-sizing: border-box;
+  width: 100%;
+  height: 48px;
+  padding: 12px 14px;
+  border: 1px solid #9ca3af;
+  border-radius: 8px;
+  background: white;
+  color: #111827;
+  font: inherit;
+}
+.field input::placeholder {
+  color: #748194;
+  opacity: 1;
+}
+.field input:focus {
+  outline: 2px solid #64748b;
+  outline-offset: 2px;
+}
+.field input.input-error {
+  border-color: #b42318;
+}
+.password-field {
+  position: relative;
+}
+.password-field input {
+  padding-right: 48px;
+}
+.password-toggle {
+  position: absolute;
+  inset-block: 0;
+  right: 2px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #64748b;
+  cursor: pointer;
+}
+.password-toggle svg {
+  width: 18px;
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+.login-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 14px;
+  border: 0;
+  border-radius: 8px;
+  background: #111827;
+  color: white;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.login-button:hover:not(:disabled) {
+  background: #293446;
+}
+.login-button:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+fieldset:disabled input,
+fieldset:disabled button {
+  opacity: 0.65;
+  cursor: wait;
+}
+.login-options {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 24px;
+  font-size: 14px;
+}
+.remember-me {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #64748b;
+  cursor: not-allowed;
+}
+.remember-me input {
+  margin: 0;
+  accent-color: #111827;
+}
+.forgot-password {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #334155;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.register-form .field {
+  margin-bottom: 16px;
+}
+.optional {
+  color: #64748b;
+  font-size: 13px;
+  font-weight: 400;
+}
+.consent {
+  margin: 4px 0 20px;
+}
+.consent-label {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 14px;
+  line-height: 1.5;
+  cursor: pointer;
+}
+.consent-label input {
+  flex: 0 0 auto;
+  margin: 3px 0 0;
+  accent-color: #111827;
+}
+.registration-note {
+  margin: 16px 0 0;
+  color: #64748b;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.field-error {
+  margin: 6px 0 0;
+  color: #b42318;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.feedback {
+  margin: 0 0 16px;
+  padding: 12px;
+  border: 1px solid #f3cac5;
+  border-radius: 8px;
+  background: #fff5f3;
+  color: #9b231b;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.help-note {
+  margin: 0 0 16px;
+  padding: 12px;
+  border-radius: 8px;
+  background: #f3f4f6;
+  color: #475569;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.restore-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 16px;
+  color: #52647d;
+  font-size: 13px;
+}
+.spinner {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+a:focus-visible,
+button:focus-visible,
+input[type='checkbox']:focus-visible {
+  outline: 3px solid #64748b;
+  outline-offset: 3px;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (max-width: 960px) {
+  .auth-card {
+    padding: 28px;
+  }
+}
+@media (max-width: 768px) {
+  .auth-card {
+    padding: 24px;
+  }
+}
+@media (max-width: 380px) {
+  .login-options {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation: none;
+  }
+}

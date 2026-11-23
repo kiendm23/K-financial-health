@@ -1,0 +1,101 @@
+:host {
+  display: block;
+}
+.introduction,
+.access {
+  min-width: 0;
+}
+.auth-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  min-height: 100dvh;
+}
+
+.introduction {
+  display: flex;
+  align-items: center;
+  padding: 64px;
+  background-color: #e5e7eb;
+}
+
+.introduction-content {
+  width: 100%;
+  max-width: 574px;
+}
+
+.brand-mark {
+  width: 53px;
+  height: 53px;
+  border-radius: 14px;
+  background-color: #9ca3af;
+}
+
+.introduction h1 {
+  margin: 24px 0;
+  font-size: 36px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.introduction-description {
+  margin: 0;
+  color: #475569;
+  font-size: 16px;
+  line-height: 1.65;
+}
+
+.illustration {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 264px;
+  margin-top: 24px;
+  border: 1px dashed #9ca3af;
+  border-radius: 16px;
+  color: #52647d;
+  font-size: 14px;
+}
+
+.illustration img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.access {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background-color: #f3f4f6;
+}
+
+@media (max-width: 960px) {
+  .introduction {
+    padding-inline: 32px;
+  }
+  .introduction h1 {
+    font-size: 30px;
+  }
+}
+@media (max-width: 768px) {
+  .auth-page {
+    grid-template-columns: 1fr;
+  }
+  .introduction {
+    padding: 32px 24px;
+  }
+  .introduction-content {
+    max-width: 440px;
+    margin: 0 auto;
+  }
+  .introduction h1 {
+    font-size: 28px;
+  }
+  .illustration {
+    height: 180px;
+  }
+  .access {
+    padding: 24px 16px;
+  }
+}

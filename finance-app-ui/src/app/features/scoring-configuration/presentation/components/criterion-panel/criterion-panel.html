@@ -1,0 +1,81 @@
+<section class="criterion-panel" aria-labelledby="criterion-panel-title" [attr.aria-busy]="busy()">
+  <header class="panel-heading">
+    <h2 id="criterion-panel-title">
+      {{ mode() === 'create' ? 'Thêm tiêu chí' : 'Chi tiết tiêu chí' }}
+    </h2>
+    <button
+      class="close-button"
+      type="button"
+      aria-label="Đóng khung tiêu chí"
+      [disabled]="busy()"
+      (click)="close.emit()"
+    >
+      ×
+    </button>
+  </header>
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <fieldset [disabled]="busy()">
+      <div class="field">
+        <label for="criterion-code">Mã tiêu chí</label>
+        <input
+          id="criterion-code"
+          name="code"
+          type="text"
+          autocomplete="off"
+          formControlName="code"
+          [readOnly]="mode() === 'details'"
+          [class.invalid]="fieldError('code')"
+          [attr.aria-invalid]="!!fieldError('code')"
+          [attr.aria-describedby]="fieldError('code') ? 'criterion-code-error' : null"
+        />
+        @if (fieldError('code'); as message) {
+          <p class="field-error" id="criterion-code-error">{{ message }}</p>
+        }
+      </div>
+      <div class="field">
+        <label for="criterion-name">Tên tiêu chí</label>
+        <input
+          id="criterion-name"
+          name="name"
+          type="text"
+          autocomplete="off"
+          formControlName="name"
+          [readOnly]="mode() === 'details'"
+          [class.invalid]="fieldError('name')"
+          [attr.aria-invalid]="!!fieldError('name')"
+          [attr.aria-describedby]="fieldError('name') ? 'criterion-name-error' : null"
+        />
+        @if (fieldError('name'); as message) {
+          <p class="field-error" id="criterion-name-error">{{ message }}</p>
+        }
+      </div>
+      <div class="field">
+        <label for="criterion-description">Mô tả</label>
+        <textarea
+          id="criterion-description"
+          name="description"
+          rows="4"
+          formControlName="description"
+          [readOnly]="mode() === 'details'"
+        ></textarea>
+      </div>
+      @if (error(); as message) {
+        <p class="error-message" role="alert">{{ message }}</p>
+      }
+      <footer class="panel-actions">
+        @if (mode() === 'create') {
+          <button class="save-button" type="submit" [disabled]="busy()">
+            {{ busy() ? 'Đang xử lý…' : 'Lưu' }}
+          </button>
+          <button class="cancel-button" type="button" [disabled]="busy()" (click)="close.emit()">
+            Hủy
+          </button>
+        } @else {
+          <button class="cancel-button full-width" type="button" (click)="close.emit()">
+            Đóng
+          </button>
+        }
+      </footer>
+    </fieldset>
+  </form>
+</section>

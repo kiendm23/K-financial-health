@@ -1,0 +1,53 @@
+<div class="admin-layout">
+  <header class="topbar">
+    <a class="brand" routerLink="/admin/criteria" aria-label="Finance App — Cấu hình mô hình">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span
+        >Finance App <span class="brand-divider">·</span>
+        <span class="brand-section">Cấu hình mô hình</span></span
+      >
+    </a>
+    <button class="signout-button" type="button" (click)="signOut()" [disabled]="auth.busy()">
+      {{ auth.busy() ? 'Đang đăng xuất…' : 'Đăng xuất' }}
+    </button>
+  </header>
+
+  <aside class="sidebar">
+    <nav aria-label="Điều hướng quản trị">
+      <div class="nav-section">
+        <p class="nav-title">CẤU HÌNH</p>
+        <a
+          class="nav-item"
+          routerLink="/admin/criteria"
+          routerLinkActive="active"
+          ariaCurrentWhenActive="page"
+          >1. Tiêu chí</a
+        >
+        <button class="nav-item" type="button" disabled title="Giao diện đặc trưng chưa khả dụng">
+          2. Đặc trưng
+        </button>
+        <button
+          class="nav-item"
+          type="button"
+          disabled
+          title="Giao diện công thức và chạy thử chưa khả dụng"
+        >
+          3. Công thức &amp; chạy thử
+        </button>
+      </div>
+      <div class="nav-section">
+        <p class="nav-title">PHIÊN BẢN</p>
+        <button class="nav-item" type="button" disabled title="Lịch sử phiên bản chưa khả dụng">
+          Lịch sử phiên bản
+        </button>
+      </div>
+    </nav>
+  </aside>
+
+  <main class="admin-content">
+    @if (error(); as message) {
+      <p class="logout-error" role="alert">{{ message }}</p>
+    }
+    <router-outlet />
+  </main>
+</div>

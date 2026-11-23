@@ -1,0 +1,107 @@
+<app-model-toolbar />
+
+<header class="page-heading">
+  <h1>Tiêu chí đánh giá</h1>
+  <div class="page-actions">
+    <button class="reload-button" type="button" (click)="reload()" [disabled]="busy()">
+      Làm mới
+    </button>
+    <button
+      #addButton
+      class="add-button"
+      type="button"
+      (click)="startCreate()"
+      [disabled]="busy() || forbidden()"
+    >
+      Thêm tiêu chí
+    </button>
+  </div>
+</header>
+
+@if (notification(); as message) {
+  <div class="notification" role="status">
+    <span>{{ message }}</span>
+    <button type="button" aria-label="Đóng thông báo" (click)="notification.set(null)">×</button>
+  </div>
+}
+
+<div class="criteria-grid" [class.with-panel]="panelOpen() && !forbidden()">
+  <section class="table-card" aria-label="Danh sách tiêu chí" [attr.aria-busy]="data.loading()">
+    <div class="table-scroll">
+      <table>
+        <colgroup>
+          <col class="code-column" />
+          <col />
+          <col class="status-column" />
+        </colgroup>
+        <thead>
+          <tr>
+            <th scope="col">Mã</th>
+            <th scope="col">Tên tiêu chí</th>
+            <th scope="col">Trạng thái</th>
+          </tr>
+        </thead>
+        <tbody>
+          @if (data.loading()) {
+            @for (row of [0, 1, 2, 3]; track row) {
+              <tr class="loading-row" aria-hidden="true">
+                <td><span class="skeleton short"></span></td>
+                <td><span class="skeleton"></span></td>
+                <td><span class="skeleton short"></span></td>
+              </tr>
+            }
+          } @else if (!data.loadError()) {
+            @for (criterion of data.criteria(); track criterion.id) {
+              <tr [class.selected]="panelOpen() && selected()?.id === criterion.id">
+                <td class="criterion-code">{{ criterion.code }}</td>
+                <td>
+                  <button
+                    class="criterion-name"
+                    type="button"
+                    (click)="showCriterion(criterion)"
+                    [disabled]="data.saving()"
+                  >
+                    {{ criterion.name }}
+                  </button>
+                </td>
+                <td class="criterion-status">
+                  <span
+                    title="Chưa có thông tin trạng thái"
+                    aria-label="Trạng thái chưa được cung cấp"
+                    >—</span
+                  >
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td class="empty-state" colspan="3">Chưa có tiêu chí.</td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+    @if (data.loading()) {
+      <p class="loading-status" role="status">Đang tải tiêu chí…</p>
+    }
+    @if (data.loadError(); as error) {
+      <div class="load-error" role="alert">
+        <p>{{ error.message }}</p>
+        <button type="button" (click)="reload()" [disabled]="busy()">Thử lại</button>
+      </div>
+    }
+  </section>
+
+  @if (panelOpen() && !forbidden()) {
+    <app-criterion-panel
+      [mode]="panelMode()"
+      [criterion]="selected()"
+      [existingCodes]="existingCodes()"
+      [busy]="busy()"
+      [error]="data.createError()?.message ?? null"
+      (save)="save($event)"
+      (close)="closePanel()"
+      (edited)="data.clearCreateError()"
+    />
+  }
+</div>

@@ -1,0 +1,318 @@
+<app-auth-layout>
+  <div class="auth-card" [attr.aria-busy]="busy()">
+    @if (auth.user(); as user) {
+      <app-auth-session
+        [user]="user"
+        [busy]="auth.busy()"
+        [error]="error()"
+        (signOut)="onSignOut()"
+      />
+    } @else {
+      <nav class="auth-tabs" aria-label="Tài khoản cá nhân">
+        <a
+          class="auth-tab"
+          routerLink="/auth/sign-in"
+          [class.active]="activeTab() === 'login'"
+          [attr.aria-current]="activeTab() === 'login' ? 'page' : null"
+          >Đăng nhập</a
+        >
+        <a
+          class="auth-tab"
+          routerLink="/auth/sign-up"
+          [class.active]="activeTab() === 'register'"
+          [attr.aria-current]="activeTab() === 'register' ? 'page' : null"
+          >Đăng ký</a
+        >
+      </nav>
+
+      @if (auth.restoring()) {
+        <p class="restore-status" role="status">
+          <span class="spinner" aria-hidden="true"></span> Đang kiểm tra phiên đăng nhập…
+        </p>
+      }
+      @if (error(); as message) {
+        <p class="feedback" role="alert">{{ message }}</p>
+      }
+
+      @if (activeTab() === 'login') {
+        <form
+          #loginElement
+          class="login-form"
+          [formGroup]="loginForm"
+          (ngSubmit)="onLogin(loginElement)"
+          novalidate
+          aria-label="Đăng nhập"
+        >
+          <fieldset [disabled]="busy()">
+            <div class="field">
+              <label for="username">Email hoặc số điện thoại</label>
+              <input
+                id="username"
+                name="username"
+                type="text"
+                formControlName="username"
+                placeholder="Nhập email hoặc số điện thoại"
+                autocomplete="username"
+                autocapitalize="none"
+                spellcheck="false"
+                required
+                [class.input-error]="fieldError(loginForm, 'username')"
+                [attr.aria-invalid]="!!fieldError(loginForm, 'username')"
+                [attr.aria-describedby]="
+                  fieldError(loginForm, 'username') ? 'username-error' : null
+                "
+              />
+              @if (fieldError(loginForm, 'username'); as message) {
+                <p class="field-error" id="username-error">{{ message }}</p>
+              }
+            </div>
+            <div class="field">
+              <label for="password">Mật khẩu</label>
+              <div class="password-field">
+                <input
+                  id="password"
+                  name="password"
+                  [type]="showLoginPassword() ? 'text' : 'password'"
+                  formControlName="password"
+                  placeholder="Nhập mật khẩu"
+                  autocomplete="current-password"
+                  required
+                  [class.input-error]="fieldError(loginForm, 'password')"
+                  [attr.aria-invalid]="!!fieldError(loginForm, 'password')"
+                  [attr.aria-describedby]="
+                    fieldError(loginForm, 'password') ? 'password-error' : null
+                  "
+                />
+                <button
+                  class="password-toggle"
+                  type="button"
+                  (click)="showLoginPassword.set(!showLoginPassword())"
+                  [attr.aria-label]="showLoginPassword() ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'"
+                  [attr.aria-pressed]="showLoginPassword()"
+                >
+                  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" />
+                    <circle cx="12" cy="12" r="3" />
+                  </svg>
+                </button>
+              </div>
+              @if (fieldError(loginForm, 'password'); as message) {
+                <p class="field-error" id="password-error">{{ message }}</p>
+              }
+            </div>
+
+            <div class="login-options">
+              <label class="remember-me" title="Tùy chọn ghi nhớ đăng nhập riêng chưa khả dụng.">
+                <input type="checkbox" disabled aria-describedby="session-note" />
+                <span>Ghi nhớ đăng nhập</span>
+              </label>
+              <button
+                class="forgot-password"
+                type="button"
+                (click)="showRecoveryHelp.set(!showRecoveryHelp())"
+                [attr.aria-expanded]="showRecoveryHelp()"
+                aria-controls="recovery-help"
+              >
+                Quên mật khẩu?
+              </button>
+            </div>
+            <p id="recovery-help" class="help-note" [hidden]="!showRecoveryHelp()" role="status">
+              Tính năng đặt lại mật khẩu chưa khả dụng. Vui lòng liên hệ quản trị viên nếu bạn không
+              thể đăng nhập.
+            </p>
+            <button class="login-button" type="submit" [disabled]="busy()">
+              @if (auth.busy()) {
+                <span class="spinner" aria-hidden="true"></span>
+              }
+              {{ auth.busy() ? 'Đang đăng nhập…' : 'Đăng nhập' }}
+            </button>
+          </fieldset>
+          <p id="session-note" class="registration-note">
+            Phiên đăng nhập được duy trì tự động. Bạn có thể đăng nhập bằng email hoặc số điện thoại
+            đã đăng ký.
+          </p>
+        </form>
+      } @else {
+        <form
+          #registerElement
+          class="register-form"
+          [formGroup]="registerForm"
+          (ngSubmit)="onRegister(registerElement)"
+          novalidate
+          aria-label="Đăng ký tài khoản"
+        >
+          <fieldset [disabled]="busy()">
+            <div class="field">
+              <label for="register-fullname">Họ và tên</label>
+              <input
+                id="register-fullname"
+                name="fullName"
+                type="text"
+                formControlName="fullName"
+                placeholder="Nhập họ và tên"
+                autocomplete="name"
+                autocapitalize="none"
+                spellcheck="false"
+                required
+                [class.input-error]="fieldError(registerForm, 'fullName')"
+                [attr.aria-invalid]="!!fieldError(registerForm, 'fullName')"
+                [attr.aria-describedby]="
+                  fieldError(registerForm, 'fullName') ? 'register-fullname-error' : null
+                "
+              />
+              @if (fieldError(registerForm, 'fullName'); as message) {
+                <p class="field-error" id="register-fullname-error">{{ message }}</p>
+              }
+            </div>
+            <div class="field">
+              <label for="register-phone">Số điện thoại</label>
+              <input
+                id="register-phone"
+                name="phoneNumber"
+                type="tel"
+                formControlName="phoneNumber"
+                placeholder="0912345678"
+                autocomplete="tel"
+                required
+                [class.input-error]="fieldError(registerForm, 'phoneNumber')"
+                [attr.aria-invalid]="!!fieldError(registerForm, 'phoneNumber')"
+                [attr.aria-describedby]="
+                  fieldError(registerForm, 'phoneNumber') ? 'register-phone-error' : null
+                "
+              />
+              @if (fieldError(registerForm, 'phoneNumber'); as message) {
+                <p class="field-error" id="register-phone-error">{{ message }}</p>
+              }
+            </div>
+            <div class="field">
+              <label for="register-email"
+                >Email <span class="optional">(không bắt buộc)</span></label
+              >
+              <input
+                id="register-email"
+                name="email"
+                type="email"
+                formControlName="email"
+                placeholder="ban@example.com"
+                autocomplete="email"
+                autocapitalize="none"
+                spellcheck="false"
+                [class.input-error]="fieldError(registerForm, 'email')"
+                [attr.aria-invalid]="!!fieldError(registerForm, 'email')"
+                [attr.aria-describedby]="
+                  fieldError(registerForm, 'email') ? 'register-email-error' : null
+                "
+              />
+              @if (fieldError(registerForm, 'email'); as message) {
+                <p class="field-error" id="register-email-error">{{ message }}</p>
+              }
+            </div>
+            <div class="field">
+              <label for="register-password">Mật khẩu</label>
+              <div class="password-field">
+                <input
+                  id="register-password"
+                  name="password"
+                  [type]="showRegisterPassword() ? 'text' : 'password'"
+                  formControlName="password"
+                  placeholder="Từ 6 đến 40 ký tự"
+                  autocomplete="new-password"
+                  required
+                  [class.input-error]="fieldError(registerForm, 'password')"
+                  [attr.aria-invalid]="!!fieldError(registerForm, 'password')"
+                  [attr.aria-describedby]="
+                    fieldError(registerForm, 'password') ? 'register-password-error' : null
+                  "
+                />
+                <button
+                  class="password-toggle"
+                  type="button"
+                  (click)="showRegisterPassword.set(!showRegisterPassword())"
+                  [attr.aria-label]="showRegisterPassword() ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'"
+                  [attr.aria-pressed]="showRegisterPassword()"
+                >
+                  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" />
+                    <circle cx="12" cy="12" r="3" />
+                  </svg>
+                </button>
+              </div>
+              @if (fieldError(registerForm, 'password'); as message) {
+                <p class="field-error" id="register-password-error">{{ message }}</p>
+              }
+            </div>
+            <div class="field">
+              <label for="register-confirm-password">Xác nhận mật khẩu</label>
+              <div class="password-field">
+                <input
+                  id="register-confirm-password"
+                  name="confirmPassword"
+                  [type]="showConfirmPassword() ? 'text' : 'password'"
+                  formControlName="confirmPassword"
+                  placeholder="Nhập lại mật khẩu"
+                  autocomplete="new-password"
+                  required
+                  [class.input-error]="fieldError(registerForm, 'confirmPassword')"
+                  [attr.aria-invalid]="!!fieldError(registerForm, 'confirmPassword')"
+                  [attr.aria-describedby]="
+                    fieldError(registerForm, 'confirmPassword')
+                      ? 'register-confirm-password-error'
+                      : null
+                  "
+                />
+                <button
+                  class="password-toggle"
+                  type="button"
+                  (click)="showConfirmPassword.set(!showConfirmPassword())"
+                  [attr.aria-label]="
+                    showConfirmPassword() ? 'Ẩn mật khẩu xác nhận' : 'Hiện mật khẩu xác nhận'
+                  "
+                  [attr.aria-pressed]="showConfirmPassword()"
+                >
+                  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" />
+                    <circle cx="12" cy="12" r="3" />
+                  </svg>
+                </button>
+              </div>
+              @if (fieldError(registerForm, 'confirmPassword'); as message) {
+                <p class="field-error" id="register-confirm-password-error">{{ message }}</p>
+              }
+            </div>
+            <div class="consent">
+              <label class="consent-label" for="register-consent">
+                <input
+                  id="register-consent"
+                  name="acceptDataProcessing"
+                  type="checkbox"
+                  formControlName="acceptDataProcessing"
+                  required
+                  [attr.aria-invalid]="!!fieldError(registerForm, 'acceptDataProcessing')"
+                  [attr.aria-describedby]="
+                    fieldError(registerForm, 'acceptDataProcessing')
+                      ? 'register-consent-error'
+                      : 'data-note'
+                  "
+                />
+                <span>Tôi đồng ý xử lý dữ liệu để tạo và quản lý tài khoản.</span>
+              </label>
+              @if (fieldError(registerForm, 'acceptDataProcessing'); as message) {
+                <p class="field-error" id="register-consent-error">{{ message }}</p>
+              }
+            </div>
+            <button class="login-button" type="submit" [disabled]="busy()">
+              @if (auth.busy()) {
+                <span class="spinner" aria-hidden="true"></span>
+              }
+              {{ auth.busy() ? 'Đang tạo tài khoản…' : 'Đăng ký' }}
+            </button>
+          </fieldset>
+          <p id="data-note" class="registration-note">
+            Họ tên, số điện thoại và email (nếu có) được dùng cho tài khoản của bạn. Không chia sẻ
+            mật khẩu với người khác.
+          </p>
+        </form>
+      }
+    }
+  </div>
+</app-auth-layout>
