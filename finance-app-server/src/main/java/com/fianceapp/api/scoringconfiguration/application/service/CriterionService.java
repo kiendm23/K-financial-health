@@ -6,6 +6,7 @@ import com.fianceapp.api.scoringconfiguration.application.model.CriterionRespons
 import com.fianceapp.api.scoringconfiguration.application.repository.CriterionRepository;
 import com.fianceapp.api.scoringconfiguration.application.usecase.CriterionUseCase;
 
+import com.fianceapp.api.scoringconfiguration.domain.model.ActivationStatus;
 import com.fianceapp.api.scoringconfiguration.domain.model.Criterion;
 
 import java.util.List;
@@ -50,9 +51,20 @@ public class CriterionService implements CriterionUseCase {
     }
 
     @Override
-    public List<CriterionResponse> getAll() {
+    public List<CriterionResponse> getCriteria(ActivationStatus status) {
+        if (status == null){
+            return criterionRepository.findAll()
+                    .stream()
+                    .map(criterion -> new CriterionResponse(
+                            criterion.getId(),
+                            criterion.getCode(),
+                            criterion.getName(),
+                            criterion.getStatus(),
+                            criterion.getDescription()
+                    )).toList();
+        }
 
-        List<Criterion> criteria = criterionRepository.findAll();
+        List<Criterion> criteria = criterionRepository.findByStatus(status);
 
         return criteria.stream().map(
                 criterion -> new CriterionResponse(

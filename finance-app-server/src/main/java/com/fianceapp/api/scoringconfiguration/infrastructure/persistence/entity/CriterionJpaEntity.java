@@ -3,6 +3,8 @@ package com.fianceapp.api.scoringconfiguration.infrastructure.persistence.entity
 import com.fianceapp.api.scoringconfiguration.domain.model.ActivationStatus;
 import jakarta.persistence.*;
 import lombok.Getter;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 @Getter
 @Entity
@@ -19,7 +21,9 @@ public class CriterionJpaEntity {
     @Column(name = "name", nullable = false, length = 255)
     private String name;
 
-    @Column(name = "status", nullable = false)
+    @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.VARCHAR)
+    @Column(name = "status", nullable = false, length = 20)
     private ActivationStatus status;
     @Column(name = "description", columnDefinition = "TEXT")
     private String description;

@@ -5,6 +5,7 @@ import com.fianceapp.api.scoringconfiguration.application.usecase.CriterionUseCa
 import com.fianceapp.api.scoringconfiguration.application.model.CreateCriterionRequest;
 import com.fianceapp.api.scoringconfiguration.application.model.CriterionResponse;
 
+import com.fianceapp.api.scoringconfiguration.domain.model.ActivationStatus;
 import com.fianceapp.api.scoringconfiguration.presentation.dto.CreateCriterionHttpRequest;
 
 import org.springframework.http.HttpStatus;
@@ -41,9 +42,12 @@ public class CriterionController {
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
+
     @GetMapping
-    public ResponseEntity<List<CriterionResponse>> getAll() {
-        List<CriterionResponse> criteria = criterionUseCase.getAll();
+    public ResponseEntity<List<CriterionResponse>> getCriteria(
+            @RequestParam(required = false) ActivationStatus status
+            ) {
+        List<CriterionResponse> criteria = criterionUseCase.getCriteria(status);
         return ResponseEntity.ok(criteria);
     }
 }

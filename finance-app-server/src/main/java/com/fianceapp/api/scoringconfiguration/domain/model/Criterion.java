@@ -11,7 +11,7 @@ public final class Criterion {
     private final String description;
 
     public Criterion(String code, String name, ActivationStatus status, String description) {
-        this(null, code, name, status, description);
+        this(null, code, name, status == null ? ActivationStatus.ACTIVE : status, description);
     }
 
     public Criterion(
@@ -23,6 +23,9 @@ public final class Criterion {
     ) {
         validateRequiredText(code, "Mã tiêu chí", 20);
         validateRequiredText(name, "Tên tiêu chí", 255);
+        if (status == null) {
+            throw new IllegalArgumentException("Trạng thái tiêu chí không được để trống");
+        }
         this.id = id;
         this.code = code;
         this.name = name;

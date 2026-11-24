@@ -1,6 +1,7 @@
 package com.fianceapp.api.scoringconfiguration.infrastructure.persistence.adapter;
 
 import com.fianceapp.api.scoringconfiguration.application.repository.CriterionRepository;
+import com.fianceapp.api.scoringconfiguration.domain.model.ActivationStatus;
 import com.fianceapp.api.scoringconfiguration.domain.model.Criterion;
 import com.fianceapp.api.scoringconfiguration.infrastructure.persistence.entity.CriterionJpaEntity;
 import com.fianceapp.api.scoringconfiguration.infrastructure.persistence.repository.SpringDataCriterionRepository;
@@ -11,12 +12,26 @@ import java.util.List;
 @Repository
 public class CriterionPersistenceAdapter implements CriterionRepository {
 
+
     public final SpringDataCriterionRepository springDataCriterionRepository;
 
     public CriterionPersistenceAdapter(SpringDataCriterionRepository springDataCriterionRepository) {
         this.springDataCriterionRepository = springDataCriterionRepository;
     }
 
+    @Override
+    public List<Criterion> findByStatus(ActivationStatus status) {
+        return springDataCriterionRepository.findByStatus(status)
+                .stream()
+                .map( entity -> new Criterion(
+                        entity.getId(),
+                        entity.getCode(),
+                        entity.getName(),
+                        entity.getStatus(),
+                        entity.getDescription()
+                ))
+                .toList();
+    }
     @Override
     public boolean existByCode(String code) {
         return springDataCriterionRepository.existsByCode(code);
