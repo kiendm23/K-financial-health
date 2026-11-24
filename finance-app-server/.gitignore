@@ -34,3 +34,6 @@ build/
 
 # Ghi chú Codex chỉ dùng trên máy
 /src/main/java/com/fianceapp/api/codex/
+
+# Migration kept locally; do not commit this file.
+/sql/migrations/20261123_indicator_code_per_criterion.sql

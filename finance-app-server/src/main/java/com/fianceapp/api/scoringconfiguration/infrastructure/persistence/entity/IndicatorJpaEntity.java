@@ -10,7 +10,8 @@ import org.hibernate.type.SqlTypes;
 @Getter
 @Entity
 @Table(name = "indicator_definitions",
-        uniqueConstraints = @UniqueConstraint(name = "uk_indicator_definitions_code", columnNames = "code"),
+        uniqueConstraints = @UniqueConstraint(name = "uk_indicator_definitions_criterion_code",
+                columnNames = {"criterion_id", "code"}),
         indexes = @Index(name = "idx_indicator_definitions_criterion_id", columnList = "criterion_id"))
 public class IndicatorJpaEntity {
     @Id

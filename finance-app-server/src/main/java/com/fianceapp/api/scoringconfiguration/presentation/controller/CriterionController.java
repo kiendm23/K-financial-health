@@ -32,6 +32,7 @@ public class CriterionController {
         CreateCriterionRequest request = new CreateCriterionRequest(
                 httpRequest.getCode(),
                 httpRequest.getName(),
+                httpRequest.getStatus(),
                 httpRequest.getDescription()
         );
 

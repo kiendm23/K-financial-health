@@ -31,6 +31,7 @@ public class CriterionService implements CriterionUseCase {
         Criterion criterion = new Criterion(
                 request.getCode(),
                 request.getName(),
+                request.getStatus(),
                 request.getDescription()
         );
 
@@ -43,6 +44,7 @@ public class CriterionService implements CriterionUseCase {
         return new CriterionResponse(savedCriterion.getId(),
                 savedCriterion.getCode(),
                 savedCriterion.getName(),
+                savedCriterion.getStatus(),
                 savedCriterion.getDescription()
                 ) ;
     }
@@ -57,6 +59,7 @@ public class CriterionService implements CriterionUseCase {
                         criterion.getId(),
                         criterion.getCode(),
                         criterion.getName(),
+                        criterion.getStatus(),
                         criterion.getDescription()
                 )).toList();
     }

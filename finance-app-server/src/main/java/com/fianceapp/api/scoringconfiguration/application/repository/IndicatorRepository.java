@@ -6,7 +6,7 @@ import java.util.List;
 
 public interface IndicatorRepository {
 
-    boolean existsByCode(String code);
+    boolean existsByCriterionIdAndCode(Long criterionId, String code);
 
     Indicator save(Indicator indicator);
 

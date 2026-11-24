@@ -45,8 +45,8 @@ public class IndicatorService implements IndicatorUseCase {
 
         requireCriterionExists(indicator.getCriterionId());
 
-        if (indicatorRepository.existsByCode(indicator.getCode())) {
-            throw new IndicatorCodeAlreadyExistsException(indicator.getCode());
+        if (indicatorRepository.existsByCriterionIdAndCode(indicator.getCriterionId(), indicator.getCode())) {
+            throw new IndicatorCodeAlreadyExistsException(indicator.getCriterionId(), indicator.getCode());
         }
 
         Indicator savedIndicator = indicatorRepository.save(indicator);

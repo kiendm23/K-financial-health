@@ -35,6 +35,7 @@ public class CriterionPersistenceAdapter implements CriterionRepository {
                         entity.getId(),
                         entity.getCode(),
                         entity.getName(),
+                        entity.getStatus(),
                         entity.getDescription()
                 )).toList();
     }
@@ -44,6 +45,7 @@ public class CriterionPersistenceAdapter implements CriterionRepository {
         CriterionJpaEntity entity = new CriterionJpaEntity(
                 criterion.getCode(),
                 criterion.getName(),
+                criterion.getStatus(),
                 criterion.getDescription()
         );
 
@@ -52,6 +54,7 @@ public class CriterionPersistenceAdapter implements CriterionRepository {
                 savedEntity.getId(),
                 savedEntity.getCode(),
                 savedEntity.getName(),
+                savedEntity.getStatus(),
                 savedEntity.getDescription()
         );
     }

@@ -7,16 +7,18 @@ public final class Criterion {
     private final Long id;
     private final String code;
     private final String name;
+    private final ActivationStatus status;
     private final String description;
 
-    public Criterion(String code, String name, String description) {
-        this(null, code, name, description);
+    public Criterion(String code, String name, ActivationStatus status, String description) {
+        this(null, code, name, status, description);
     }
 
     public Criterion(
             Long id,
             String code,
             String name,
+            ActivationStatus status,
             String description
     ) {
         validateRequiredText(code, "Mã tiêu chí", 20);
@@ -24,6 +26,7 @@ public final class Criterion {
         this.id = id;
         this.code = code;
         this.name = name;
+        this.status = status;
         this.description = description;
     }
 

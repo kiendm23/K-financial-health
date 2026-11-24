@@ -23,8 +23,8 @@ public class IndicatorPersistenceAdapter implements IndicatorRepository {
     }
 
     @Override
-    public boolean existsByCode(String code) {
-        return indicators.existsByCode(code);
+    public boolean existsByCriterionIdAndCode(Long criterionId, String code) {
+        return indicators.existsByCriterion_IdAndCode(criterionId, code);
     }
 
     @Override

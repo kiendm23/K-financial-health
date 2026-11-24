@@ -1,5 +1,6 @@
 package com.fianceapp.api.scoringconfiguration.infrastructure.persistence.entity;
 
+import com.fianceapp.api.scoringconfiguration.domain.model.ActivationStatus;
 import jakarta.persistence.*;
 import lombok.Getter;
 
@@ -18,15 +19,18 @@ public class CriterionJpaEntity {
     @Column(name = "name", nullable = false, length = 255)
     private String name;
 
+    @Column(name = "status", nullable = false)
+    private ActivationStatus status;
     @Column(name = "description", columnDefinition = "TEXT")
     private String description;
 
     protected CriterionJpaEntity() {
     }
 
-    public CriterionJpaEntity(String code, String name, String description) {
+    public CriterionJpaEntity(String code, String name, ActivationStatus status, String description) {
         this.code = code;
         this.name = name;
+        this.status = status;
         this.description = description;
     }
 }
