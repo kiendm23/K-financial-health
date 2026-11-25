@@ -2,8 +2,10 @@ package com.fianceapp.api.scoringconfiguration.presentation.controller;
 
 import com.fianceapp.api.scoringconfiguration.application.model.CreateIndicatorRequest;
 import com.fianceapp.api.scoringconfiguration.application.model.IndicatorResponse;
+import com.fianceapp.api.scoringconfiguration.application.model.UpdateIndicatorRequest;
 import com.fianceapp.api.scoringconfiguration.application.usecase.IndicatorUseCase;
 import com.fianceapp.api.scoringconfiguration.presentation.dto.CreateIndicatorHttpRequest;
+import com.fianceapp.api.scoringconfiguration.presentation.dto.UpdateIndicatorHttpRequest;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -23,6 +25,8 @@ public class IndicatorController {
     public IndicatorController(IndicatorUseCase indicatorUseCase) {
         this.indicatorUseCase = indicatorUseCase;
     }
+
+
 
     @PostMapping
     public ResponseEntity<IndicatorResponse> create(
@@ -48,5 +52,21 @@ public class IndicatorController {
         return ResponseEntity.ok(indicators);
     }
 
-
+    @PatchMapping("/{indicatorId}")
+    public ResponseEntity<IndicatorResponse> update(
+            @PathVariable("criterionId") Long criterionId,
+            @PathVariable("indicatorId") Long indicatorId,
+            @RequestBody UpdateIndicatorHttpRequest httpRequest) {
+        UpdateIndicatorRequest request = new UpdateIndicatorRequest(
+                criterionId,
+                indicatorId,
+                httpRequest.getCode(),
+                httpRequest.getName(),
+                httpRequest.getUnit(),
+                httpRequest.getValueType(),
+                httpRequest.getMeasurementRole(),
+                httpRequest.getDescription()
+        );
+        return ResponseEntity.ok(indicatorUseCase.update(request));
+    }
 }

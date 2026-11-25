@@ -1,9 +1,12 @@
 package com.fianceapp.api.scoringconfiguration.application.service;
 
+import com.fianceapp.api.common.application.transaction.TransactionRunner;
 import com.fianceapp.api.scoringconfiguration.application.exception.CriterionNotFoundException;
 import com.fianceapp.api.scoringconfiguration.application.exception.IndicatorCodeAlreadyExistsException;
+import com.fianceapp.api.scoringconfiguration.application.exception.IndicatorNotFoundException;
 import com.fianceapp.api.scoringconfiguration.application.model.CreateIndicatorRequest;
 import com.fianceapp.api.scoringconfiguration.application.model.IndicatorResponse;
+import com.fianceapp.api.scoringconfiguration.application.model.UpdateIndicatorRequest;
 import com.fianceapp.api.scoringconfiguration.application.repository.CriterionRepository;
 import com.fianceapp.api.scoringconfiguration.application.repository.IndicatorRepository;
 import com.fianceapp.api.scoringconfiguration.application.usecase.IndicatorUseCase;
@@ -15,10 +18,13 @@ import java.util.Objects;
 public class IndicatorService implements IndicatorUseCase {
     private final IndicatorRepository indicatorRepository;
     private final CriterionRepository criterionRepository;
+    private final TransactionRunner transactions;
 
-    public IndicatorService(IndicatorRepository indicatorRepository, CriterionRepository criterionRepository) {
+    public IndicatorService(IndicatorRepository indicatorRepository, CriterionRepository criterionRepository,
+                            TransactionRunner transactions) {
         this.indicatorRepository = Objects.requireNonNull(indicatorRepository, "IndicatorRepository không được null");
         this.criterionRepository = Objects.requireNonNull(criterionRepository, "CriterionRepository không được null");
+        this.transactions = Objects.requireNonNull(transactions, "TransactionRunner không được null");
     }
 
     @Override
@@ -51,6 +57,43 @@ public class IndicatorService implements IndicatorUseCase {
 
         Indicator savedIndicator = indicatorRepository.save(indicator);
         return toResponse(savedIndicator);
+    }
+
+    @Override
+    public IndicatorResponse update(UpdateIndicatorRequest request) {
+        if (request == null) {
+            throw new IllegalArgumentException("Dữ liệu sửa đặc trưng không được null");
+        }
+        if (request.getIndicatorId() == null || request.getIndicatorId() <= 0) {
+            throw new IllegalArgumentException("ID đặc trưng phải lớn hơn 0");
+        }
+        return transactions.required(() -> updateIndicator(request));
+    }
+
+    private IndicatorResponse updateIndicator(UpdateIndicatorRequest request) {
+        Long criterionId = request.getCriterionId();
+        Long indicatorId = request.getIndicatorId();
+        requireCriterionExists(criterionId);
+
+        Indicator current = indicatorRepository.findByIdAndCriterionId(indicatorId, criterionId)
+                .orElseThrow(() -> new IndicatorNotFoundException(criterionId, indicatorId));
+
+        Indicator updated = new Indicator(
+                current.getId(),
+                current.getCriterionId(),
+                request.getCode() != null ? request.getCode() : current.getCode(),
+                request.getName() != null ? request.getName() : current.getName(),
+                request.getUnit() != null ? request.getUnit() : current.getUnit(),
+                request.getValueType() != null ? request.getValueType() : current.getValueType(),
+                request.getMeasurementRole() != null ? request.getMeasurementRole() : current.getMeasurementRole(),
+                request.getDescription() != null ? request.getDescription() : current.getDescription()
+        );
+
+        if (indicatorRepository.existsByCriterionIdAndCodeAndIdNot(criterionId, updated.getCode(), indicatorId)) {
+            throw new IndicatorCodeAlreadyExistsException(criterionId, updated.getCode());
+        }
+
+        return toResponse(indicatorRepository.save(updated));
     }
 
     @Override

@@ -10,6 +10,7 @@ import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 @Transactional(readOnly = true)
@@ -46,6 +47,28 @@ public class IndicatorPersistenceAdapter implements IndicatorRepository {
     public List<Indicator> findByCriterionId(Long criterionId) {
         return indicators.findByCriterion_IdOrderByIdAsc(criterionId).stream()
                 .map(IndicatorPersistenceAdapter::toDomain).toList();
+    };
+
+    @Override
+    public Optional<Indicator> findByIdAndCriterionId(
+            Long indicatorId,
+            Long criterionId
+    ) {
+        return indicators.findByIdAndCriterion_Id(indicatorId, criterionId)
+                .map(IndicatorPersistenceAdapter::toDomain);
+    }
+
+    @Override
+    public boolean existsByCriterionIdAndCodeAndIdNot(
+            Long criterionId,
+            String code,
+            Long indicatorId
+    ) {
+        return indicators.existsByCriterion_IdAndCodeAndIdNot(
+                criterionId,
+                code,
+                indicatorId
+        );
     }
 
     private static Indicator toDomain(IndicatorJpaEntity entity) {
