@@ -8,6 +8,7 @@ import com.fianceapp.api.scoringconfiguration.infrastructure.persistence.reposit
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public class CriterionPersistenceAdapter implements CriterionRepository {
@@ -40,6 +41,13 @@ public class CriterionPersistenceAdapter implements CriterionRepository {
     @Override
     public boolean existsById(Long id) {
         return springDataCriterionRepository.existsById(id);
+    }
+
+    @Override
+    public Optional<Criterion> findById(Long id) {
+        return springDataCriterionRepository.findById(id).map(entity -> new Criterion(
+                entity.getId(), entity.getCode(), entity.getName(), entity.getStatus(), entity.getDescription()
+        ));
     }
 
     @Override
