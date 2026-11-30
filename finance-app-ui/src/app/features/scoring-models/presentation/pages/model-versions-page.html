@@ -1,0 +1,132 @@
+<header class="page-heading">
+  <div>
+    <p class="eyebrow">Cấu hình mô hình</p>
+    <h1>Phiên bản mô hình</h1>
+  </div>
+  <div class="actions">
+    <button
+      class="secondary-button"
+      type="button"
+      (click)="data.loadVersions(status())"
+      [disabled]="data.listLoading() || data.saving()"
+    >
+      Làm mới
+    </button>
+    <button
+      class="primary-button"
+      type="button"
+      (click)="startCreate()"
+      [disabled]="data.saving() || data.forbidden()"
+    >
+      Tạo bản nháp
+    </button>
+  </div>
+</header>
+
+<div class="status-filter">
+  <label for="version-status">Trạng thái</label>
+  <div class="select-wrap">
+    <select
+      id="version-status"
+      [value]="status() ?? ''"
+      (change)="changeStatus($event)"
+      [disabled]="data.saving()"
+    >
+      <option value="">Tất cả trạng thái</option>
+      <option value="DRAFT">Nháp</option>
+      <option value="PUBLISHED">Đã công bố</option>
+      <option value="RETIRED">Ngừng sử dụng</option>
+    </select>
+  </div>
+</div>
+@if (data.saveError(); as error) {
+  <div class="error-box" role="alert">{{ error.message }}</div>
+}
+<div class="versions-grid" [class.with-form]="creating() && !data.forbidden()">
+  <section
+    class="surface"
+    aria-label="Danh sách phiên bản mô hình"
+    [attr.aria-busy]="data.listLoading()"
+  >
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Mã phiên bản</th>
+            <th scope="col">Tên phiên bản</th>
+            <th scope="col">Trạng thái</th>
+            <th scope="col">Ngày tạo</th>
+          </tr>
+        </thead>
+        <tbody>
+          @if (data.listLoading()) {
+            <tr>
+              <td colspan="4" class="empty-state" role="status">Đang tải phiên bản…</td>
+            </tr>
+          } @else if (!data.listError()) {
+            @for (item of data.versions(); track item.id) {
+              <tr
+                class="clickable-row"
+                (click)="open(item.id)"
+                [class.row-disabled]="data.saving()"
+              >
+                <td>
+                  <button
+                    class="text-button code"
+                    type="button"
+                    [disabled]="data.saving()"
+                    (click)="$event.stopPropagation(); open(item.id)"
+                  >
+                    {{ item.versionCode }}
+                  </button>
+                </td>
+                <td>{{ item.name }}</td>
+                <td>
+                  <span
+                    class="badge"
+                    [class.is-draft]="item.status === 'DRAFT'"
+                    [class.is-active]="item.status === 'PUBLISHED'"
+                    >{{ statusLabel(item.status) }}</span
+                  >
+                </td>
+                <td class="muted">
+                  {{ item.createdAt | date: 'dd/MM/yyyy HH:mm' }}
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="4" class="empty-state">
+                  {{
+                    status()
+                      ? 'Không có phiên bản phù hợp với trạng thái đã chọn.'
+                      : 'Chưa có phiên bản mô hình.'
+                  }}
+                </td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+    @if (data.listError(); as error) {
+      <div class="section-error" role="alert">
+        <p>{{ error.message }}</p>
+        <button
+          class="secondary-button"
+          type="button"
+          (click)="data.loadVersions(status())"
+          [disabled]="data.listLoading() || data.saving()"
+        >
+          Thử lại
+        </button>
+      </div>
+    }
+  </section>
+  @if (creating() && !data.forbidden()) {
+    <app-model-version-form
+      [busy]="data.saving()"
+      (save)="create($event)"
+      (cancel)="creating.set(false); data.clearFeedback()"
+    />
+  }
+</div>

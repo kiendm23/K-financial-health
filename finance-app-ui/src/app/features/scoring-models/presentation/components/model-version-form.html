@@ -1,0 +1,57 @@
+<section class="editor-panel" aria-labelledby="version-form-title">
+  <header class="panel-heading">
+    <h2 id="version-form-title">
+      {{ version() ? 'Thông tin phiên bản' : 'Tạo phiên bản nháp' }}
+    </h2>
+    <button
+      type="button"
+      class="close-button"
+      aria-label="Đóng thông tin phiên bản"
+      (click)="cancel.emit()"
+      [disabled]="busy()"
+    >
+      ×
+    </button>
+  </header>
+  <form [formGroup]="form" (ngSubmit)="submit()">
+    <fieldset [disabled]="busy()">
+      <div class="form-grid">
+        <div class="field">
+          <label for="version-code">Mã phiên bản <span aria-hidden="true">*</span></label>
+          <input
+            id="version-code"
+            formControlName="versionCode"
+            autocomplete="off"
+            [attr.aria-invalid]="invalid('versionCode')"
+            [attr.aria-describedby]="invalid('versionCode') ? 'version-code-error' : null"
+          />
+          @if (invalid('versionCode')) {
+            <p class="field-error" id="version-code-error">Nhập mã phiên bản, tối đa 30 ký tự.</p>
+          }
+        </div>
+        <div class="field">
+          <label for="version-name">Tên phiên bản <span aria-hidden="true">*</span></label>
+          <input
+            id="version-name"
+            formControlName="name"
+            [attr.aria-invalid]="invalid('name')"
+            [attr.aria-describedby]="invalid('name') ? 'version-name-error' : null"
+          />
+          @if (invalid('name')) {
+            <p class="field-error" id="version-name-error">Nhập tên phiên bản, tối đa 255 ký tự.</p>
+          }
+        </div>
+        <div class="field full-width">
+          <label for="version-description">Mô tả</label>
+          <textarea id="version-description" formControlName="description" rows="3"></textarea>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button class="primary-button" type="submit">
+          {{ busy() ? 'Đang lưu…' : version() ? 'Lưu thông tin' : 'Tạo bản nháp' }}
+        </button>
+        <button class="secondary-button" type="button" (click)="cancel.emit()">Hủy</button>
+      </div>
+    </fieldset>
+  </form>
+</section>

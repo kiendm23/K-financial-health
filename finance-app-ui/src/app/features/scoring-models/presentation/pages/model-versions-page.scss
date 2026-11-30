@@ -1,0 +1,41 @@
+.status-filter {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 24px;
+}
+.status-filter label {
+  margin: 0;
+}
+.status-filter .select-wrap {
+  width: 260px;
+}
+.versions-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 28px;
+}
+.versions-grid.with-form {
+  grid-template-columns: minmax(0, 1fr) 420px;
+}
+table {
+  table-layout: fixed;
+}
+th:nth-child(1) {
+  width: 24%;
+}
+th:nth-child(3) {
+  width: 160px;
+}
+th:nth-child(4) {
+  width: 172px;
+}
+td {
+  height: 76px;
+}
+@media (max-width: 1500px) {
+  .versions-grid.with-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

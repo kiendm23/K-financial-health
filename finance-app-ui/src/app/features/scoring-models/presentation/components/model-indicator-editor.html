@@ -1,0 +1,123 @@
+<section class="editor-panel nested-editor" aria-labelledby="indicator-editor-title">
+  <header class="panel-heading">
+    <h2 id="indicator-editor-title">
+      {{
+        readOnly()
+          ? 'Chi tiết cấu hình đặc trưng'
+          : configuration()
+            ? 'Đổi công thức áp dụng'
+            : 'Thêm đặc trưng vào tiêu chí'
+      }}
+    </h2>
+    <button
+      class="close-button"
+      type="button"
+      aria-label="Đóng cấu hình đặc trưng"
+      [disabled]="busy()"
+      (click)="cancel.emit()"
+    >
+      ×
+    </button>
+  </header>
+  @if (readOnly()) {
+    @if (configuration(); as item) {
+      <dl class="details">
+        <div>
+          <dt>Đặc trưng</dt>
+          <dd>{{ item.indicatorCode }} · {{ item.indicatorName }}</dd>
+        </div>
+        <div>
+          <dt>Công thức áp dụng</dt>
+          <dd>{{ item.formulaCode }} · v{{ item.formulaVersion }}</dd>
+        </div>
+        <div>
+          <dt>Đơn vị</dt>
+          <dd>{{ item.unit }}</dd>
+        </div>
+      </dl>
+      <label>Biểu thức</label>
+      <pre class="expression">{{ item.formulaExpression }}</pre>
+    }
+  } @else if (!configuration() && !indicators().length) {
+    <p class="muted">Không còn đặc trưng để thêm vào tiêu chí này.</p>
+  } @else {
+    <form [formGroup]="form" (ngSubmit)="submit()">
+      <fieldset [disabled]="busy() || unavailable()">
+        <div class="form-grid">
+          <div class="field">
+            <label for="model-indicator">Đặc trưng <span aria-hidden="true">*</span></label>
+            @if (configuration(); as item) {
+              <input
+                id="model-indicator"
+                [value]="item.indicatorCode + ' · ' + item.indicatorName"
+                readonly
+              />
+            } @else {
+              <div class="select-wrap">
+                <select
+                  id="model-indicator"
+                  formControlName="indicatorId"
+                  (change)="changeIndicator()"
+                >
+                  <option [ngValue]="null">Chọn đặc trưng</option>
+                  @for (item of indicators(); track item.id) {
+                    <option [ngValue]="item.id">{{ item.code }} · {{ item.name }}</option>
+                  }
+                </select>
+              </div>
+              @if (form.controls.indicatorId.touched && form.controls.indicatorId.invalid) {
+                <p class="field-error">Hãy chọn đặc trưng.</p>
+              }
+            }
+          </div>
+          <div class="field">
+            <label for="model-formula"
+              >Công thức · phiên bản <span aria-hidden="true">*</span></label
+            >
+            <div class="select-wrap">
+              <select id="model-formula" formControlName="formulaId">
+                <option [ngValue]="null">
+                  {{ indicator() ? 'Chọn công thức phù hợp' : 'Chọn đặc trưng trước' }}
+                </option>
+                @if (currentOutsideChoices() && configuration(); as current) {
+                  <option [ngValue]="current.formulaId" disabled>
+                    {{ current.formulaCode }} · v{{ current.formulaVersion }} (liên kết hiện tại)
+                  </option>
+                }
+                @for (item of compatible(); track item.id) {
+                  <option [ngValue]="item.id">{{ item.code }} · v{{ item.version }}</option>
+                }
+              </select>
+            </div>
+            @if (indicator() && !compatible().length && !unavailable()) {
+              <p class="field-error">
+                Chưa có công thức phù hợp với kiểu và đơn vị của đặc trưng này.
+              </p>
+            } @else if (
+              form.controls.formulaId.touched &&
+              (form.controls.formulaId.invalid || !validFormula())
+            ) {
+              <p class="field-error">Hãy chọn phiên bản công thức phù hợp.</p>
+            }
+          </div>
+          @if (preview(); as formula) {
+            <div class="field full-width">
+              <label>Biểu thức · chỉ đọc</label>
+              <pre class="expression">{{ formula.expression }}</pre>
+              <p class="metadata">{{ formula.implementationKey }} · {{ indicator()?.unit }}</p>
+              @if (formula.description) {
+                <p class="description">{{ formula.description }}</p>
+              }
+            </div>
+          }
+        </div>
+        <div class="form-actions">
+          <button class="primary-button" type="submit">
+            {{ busy() ? 'Đang lưu…' : configuration() ? 'Lưu công thức' : 'Thêm vào tiêu chí' }}
+          </button>
+          <button class="secondary-button" type="button" (click)="cancel.emit()">Hủy</button>
+        </div>
+      </fieldset>
+    </form>
+  }
+</section>

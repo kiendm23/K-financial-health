@@ -1,0 +1,405 @@
+<header class="page-heading">
+  <div>
+    <a class="eyebrow" routerLink="/admin/model-versions">Phiên bản mô hình</a>
+    <h1>
+      {{
+        data.version() && data.version()?.status !== 'DRAFT'
+          ? 'Cấu hình phiên bản'
+          : 'Cấu hình phiên bản nháp'
+      }}
+    </h1>
+  </div>
+  <div class="actions">
+    <button
+      class="secondary-button"
+      type="button"
+      (click)="reload()"
+      [disabled]="data.busy() || invalidId()"
+    >
+      Làm mới
+    </button>
+    <a class="secondary-button" routerLink="/admin/model-versions">Danh sách phiên bản</a>
+  </div>
+</header>
+
+@if (invalidId()) {
+  <div class="error-box" role="alert">
+    Đường dẫn phiên bản không hợp lệ. Vui lòng chọn lại từ danh sách phiên bản.
+  </div>
+} @else if (data.loading()) {
+  <div class="surface empty-state" role="status">Đang tải cấu hình phiên bản…</div>
+} @else if (data.loadError(); as error) {
+  <div class="error-box" role="alert">
+    <p>{{ error.message }}</p>
+    <button class="secondary-button" type="button" (click)="reload()">Thử lại</button>
+  </div>
+} @else if (data.version(); as version) {
+  <section class="version-toolbar" aria-label="Phiên bản đang cấu hình">
+    <div class="version-picker">
+      <label for="selected-version">Phiên bản</label>
+      <div class="select-wrap">
+        <select
+          id="selected-version"
+          [value]="version.id"
+          (change)="changeVersion($event)"
+          [disabled]="data.busy() || data.listLoading()"
+        >
+          @if (!versionInList()) {
+            <option [value]="version.id">{{ version.versionCode }}</option>
+          }
+          @for (item of data.versions(); track item.id) {
+            <option [value]="item.id">{{ item.versionCode }} · {{ item.name }}</option>
+          }
+        </select>
+      </div>
+    </div>
+    <div class="actions">
+      <span
+        class="badge"
+        [class.is-draft]="version.status === 'DRAFT'"
+        [class.is-active]="version.status === 'PUBLISHED'"
+        >{{ statusLabel(version.status) }}</span
+      >
+      @if (data.editable() && !data.forbidden()) {
+        <button
+          class="secondary-button"
+          type="button"
+          [disabled]="data.busy()"
+          (click)="editingMetadata.set(!editingMetadata()); data.clearFeedback()"
+        >
+          Thông tin phiên bản
+        </button>
+      }
+    </div>
+  </section>
+
+  <div class="version-summary">
+    <h2>{{ version.name }}</h2>
+    @if (version.description) {
+      <p>{{ version.description }}</p>
+    }
+  </div>
+  @if (data.notice(); as message) {
+    <div class="notification" role="status">{{ message }}</div>
+  }
+  @if (data.saveError(); as error) {
+    <div class="error-box" role="alert">{{ error.message }}</div>
+  }
+  @if (data.listError(); as error) {
+    <div class="error-box" role="alert">
+      <p>{{ error.message }}</p>
+      <button
+        class="secondary-button"
+        type="button"
+        (click)="data.loadVersions(null)"
+        [disabled]="data.saving() || data.listLoading()"
+      >
+        Tải lại danh sách phiên bản
+      </button>
+    </div>
+  }
+  @if (data.catalogError(); as error) {
+    <div class="error-box" role="alert">
+      <p>{{ error.message }}</p>
+      <button
+        class="secondary-button"
+        type="button"
+        (click)="data.retryCatalogs()"
+        [disabled]="data.saving() || data.catalogLoading()"
+      >
+        Tải lại danh mục
+      </button>
+    </div>
+  }
+  @if (editingMetadata() && data.editable() && !data.forbidden()) {
+    <div class="metadata-editor">
+      <app-model-version-form
+        [version]="version"
+        [busy]="data.saving()"
+        (save)="saveMetadata($event)"
+        (cancel)="editingMetadata.set(false); data.clearFeedback()"
+      />
+    </div>
+  }
+  <div class="configuration-grid">
+    <section class="surface criteria-panel" aria-labelledby="model-criteria-title">
+      <header class="section-heading">
+        <h2 id="model-criteria-title">Tiêu chí trong phiên bản</h2>
+        @if (data.editable() && !data.forbidden()) {
+          <button
+            class="secondary-button"
+            type="button"
+            (click)="chooserOpen.set(!chooserOpen())"
+            [disabled]="data.busy() || data.catalogLoading() || !!data.catalogError()"
+          >
+            Thêm tiêu chí
+          </button>
+        }
+      </header>
+      @if (chooserOpen() && data.editable()) {
+        <div class="criterion-chooser">
+          <div class="chooser-heading">
+            <h3>Chọn tiêu chí</h3>
+            <button
+              class="text-button"
+              type="button"
+              (click)="chooserOpen.set(false)"
+              [disabled]="data.saving()"
+            >
+              Đóng
+            </button>
+          </div>
+          @for (criterion of data.availableCriteria(); track criterion.id) {
+            <div class="catalog-option">
+              <span
+                ><strong>{{ criterion.code }}</strong
+                ><br />{{ criterion.name }}</span
+              >
+              <button
+                class="small-button"
+                type="button"
+                (click)="addCriterion(criterion.id)"
+                [disabled]="data.busy()"
+              >
+                Thêm
+              </button>
+            </div>
+          } @empty {
+            <p class="muted">Không còn tiêu chí đang hoạt động để thêm.</p>
+          }
+        </div>
+      }
+      <div class="criteria-list">
+        @for (criterion of data.criteria(); track criterion.id) {
+          <button
+            class="criterion-option"
+            type="button"
+            [attr.aria-pressed]="data.selectedCriterion()?.id === criterion.id"
+            [disabled]="data.saving()"
+            (click)="choose(criterion)"
+          >
+            <span class="criterion-title"
+              >{{ criterion.criterionCode }} · {{ criterion.criterionName }}</span
+            >
+            <span class="muted">Trọng số: {{ criterion.weight ?? 'Chưa chốt' }}</span>
+            @if (data.counts()[criterion.id] !== undefined) {
+              <span class="muted">{{ data.counts()[criterion.id] }} đặc trưng đã cấu hình</span>
+            }
+            @if (criterion.criterionStatus === 'INACTIVE') {
+              <span class="badge">Ngừng hoạt động</span>
+            }
+          </button>
+        } @empty {
+          <p class="sidebar-empty">Chưa có tiêu chí.</p>
+        }
+      </div>
+    </section>
+
+    @if (data.selectedCriterion(); as criterion) {
+      <section
+        class="surface configuration-panel"
+        aria-labelledby="criterion-title"
+        [attr.aria-busy]="data.selectionLoading()"
+      >
+        <header class="criterion-heading">
+          <div>
+            <h2 id="criterion-title">
+              {{ criterion.criterionCode }} · {{ criterion.criterionName }}
+            </h2>
+            <span class="badge" [class.is-active]="criterion.criterionStatus === 'ACTIVE'">
+              {{ criterion.criterionStatus === 'ACTIVE' ? 'Hoạt động' : 'Ngừng hoạt động' }}
+            </span>
+          </div>
+          @if (data.editable() && !data.forbidden()) {
+            <button
+              class="text-button danger"
+              type="button"
+              (click)="removeCriterion()"
+              [disabled]="data.busy() || !!data.selectionError()"
+            >
+              Gỡ khỏi phiên bản
+            </button>
+          }
+        </header>
+        <div class="weight-editor">
+          <div class="weight-field">
+            <label for="criterion-weight">Trọng số tiêu chí (0–1)</label>
+            <input
+              id="criterion-weight"
+              inputmode="decimal"
+              placeholder="Chưa chốt"
+              [formControl]="weight"
+              [readonly]="!data.editable() || data.busy() || data.forbidden()"
+            />
+          </div>
+          @if (data.editable() && !data.forbidden()) {
+            <button
+              class="secondary-button"
+              type="button"
+              (click)="data.saveWeight(weight.value)"
+              [disabled]="data.busy()"
+            >
+              Lưu trọng số
+            </button>
+            <button
+              class="text-button"
+              type="button"
+              (click)="data.saveWeight('')"
+              [disabled]="data.busy()"
+            >
+              Bỏ trọng số
+            </button>
+          }
+        </div>
+        <header class="section-heading indicator-heading">
+          <h2>Đặc trưng &amp; công thức</h2>
+          @if (data.editable() && !data.forbidden()) {
+            <button
+              class="primary-button"
+              type="button"
+              (click)="openAddIndicator()"
+              [disabled]="!canAddIndicator()"
+            >
+              Thêm đặc trưng
+            </button>
+          }
+        </header>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Đặc trưng</th>
+                <th scope="col">Công thức áp dụng</th>
+                <th scope="col" class="action-column">Thao tác</th>
+              </tr>
+            </thead>
+            <tbody>
+              @if (data.selectionLoading()) {
+                <tr>
+                  <td colspan="3" class="empty-state" role="status">
+                    Đang tải cấu hình đặc trưng…
+                  </td>
+                </tr>
+              } @else if (!data.selectionError()) {
+                @for (item of data.indicators(); track item.id) {
+                  <tr
+                    class="clickable-row"
+                    (click)="showLink(item)"
+                    [class.selected]="editor() && selectedLink()?.id === item.id"
+                    [class.row-disabled]="data.saving()"
+                  >
+                    <td>
+                      <button
+                        class="text-button code"
+                        type="button"
+                        [disabled]="data.busy()"
+                        (click)="$event.stopPropagation(); showLink(item)"
+                      >
+                        {{ item.indicatorCode }}
+                      </button>
+                      <span class="block">{{ item.indicatorName }}</span><span class="muted block"
+                        >Đơn vị: {{ item.unit }}</span
+                      >
+                    </td>
+                    <td>
+                      <strong>{{ item.formulaCode }}</strong><span class="muted block"
+                        >Phiên bản {{ item.formulaVersion }}</span
+                      >
+                    </td>
+                    <td>
+                      <div class="row-actions">
+                        <button
+                          class="small-button"
+                          type="button"
+                          (click)="$event.stopPropagation(); showLink(item)"
+                          [disabled]="data.busy()"
+                        >
+                          {{ data.editable() && !data.forbidden() ? 'Đổi' : 'Xem' }}
+                        </button>
+                        @if (data.editable() && !data.forbidden()) {
+                          <button
+                            class="text-button danger"
+                            type="button"
+                            (click)="$event.stopPropagation(); removeLink(item)"
+                            [disabled]="data.busy()"
+                          >
+                            Gỡ
+                          </button>
+                        }
+                      </div>
+                    </td>
+                  </tr>
+                } @empty {
+                  <tr>
+                    <td colspan="3" class="empty-state">
+                      Chưa cấu hình đặc trưng cho tiêu chí này.
+                    </td>
+                  </tr>
+                }
+              }
+            </tbody>
+          </table>
+        </div>
+        @if (data.selectionError(); as error) {
+          <div class="section-error" role="alert">
+            <p>{{ error.message }}</p>
+            <button
+              class="secondary-button"
+              type="button"
+              (click)="data.selectCriterion(criterion.id)"
+              [disabled]="data.busy()"
+            >
+              Thử lại
+            </button>
+          </div>
+        }
+        @if (data.indicatorCatalogError(); as error) {
+          <div class="section-error" role="alert">
+            <p>{{ error.message }}</p>
+            <button
+              class="secondary-button"
+              type="button"
+              (click)="editor.set(null); data.selectCriterion(criterion.id)"
+              [disabled]="data.busy()"
+            >
+              Tải lại đặc trưng
+            </button>
+          </div>
+        }
+        @if (
+          editor() &&
+          (data.editable() || selectedLink()) &&
+          !data.selectionLoading() &&
+          !data.selectionError()
+        ) {
+          <div class="indicator-editor">
+            <app-model-indicator-editor
+              [configuration]="selectedLink()"
+              [indicators]="data.availableIndicators()"
+              [formulas]="data.formulaCatalog()"
+              [readOnly]="!data.editable() || data.forbidden()"
+              [busy]="data.saving()"
+              [unavailable]="editorUnavailable()"
+              (save)="saveLink($event)"
+              (cancel)="editor.set(null); selectedLink.set(null); data.clearFeedback()"
+            />
+          </div>
+        }
+      </section>
+    } @else {
+      <section class="surface empty-state">
+        <h2>Chưa có tiêu chí trong phiên bản</h2>
+        @if (data.editable() && !data.forbidden()) {
+          <button
+            class="primary-button"
+            type="button"
+            (click)="chooserOpen.set(true)"
+            [disabled]="data.busy() || data.catalogLoading() || !!data.catalogError()"
+          >
+            Thêm tiêu chí
+          </button>
+        }
+      </section>
+    }
+  </div>
+}

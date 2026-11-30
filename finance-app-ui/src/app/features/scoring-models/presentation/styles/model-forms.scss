@@ -1,0 +1,120 @@
+@use 'model-controls';
+.editor-panel {
+  padding: 26px;
+  border: 1px solid #111827;
+  border-radius: 16px;
+  background: white;
+}
+.nested-editor {
+  border-color: #d1d5db;
+  border-radius: 12px;
+  background: #f9fafb;
+}
+.panel-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.close-button {
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid #d1d5db;
+  border-radius: 10px;
+  background: white;
+  color: #111827;
+  font-size: 28px;
+  line-height: 1;
+  cursor: pointer;
+}
+fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+.field {
+  min-width: 0;
+}
+.full-width {
+  grid-column: 1 / -1;
+}
+textarea {
+  display: block;
+  width: 100%;
+  min-height: 112px;
+  padding: 12px 15px;
+  border: 1px solid #9ca7b7;
+  border-radius: 11px;
+  background: white;
+  color: #111827;
+  font: inherit;
+  line-height: 1.5;
+  resize: vertical;
+}
+textarea:focus {
+  outline: 2px solid #94a3b8;
+  outline-offset: 2px;
+}
+.field-error {
+  margin-top: 6px;
+  color: #b42318;
+  font-size: 14px;
+}
+.form-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 24px;
+}
+.readonly-field {
+  min-height: 50px;
+  padding: 12px 15px;
+  border: 1px solid #d1d5db;
+  border-radius: 10px;
+  background: white;
+  overflow-wrap: anywhere;
+}
+.expression {
+  margin: 0;
+  padding: 16px;
+  border: 1px solid #d1d5db;
+  border-radius: 10px;
+  background: white;
+  font:
+    14px/1.7 ui-monospace,
+    Consolas,
+    monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.metadata,
+.description {
+  margin-top: 8px;
+  color: #52647d;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.details {
+  display: grid;
+  gap: 16px;
+  margin: 0 0 24px;
+}
+.details dt {
+  color: #52647d;
+  font-size: 14px;
+}
+.details dd {
+  margin: 5px 0 0;
+  overflow-wrap: anywhere;
+}
+:host-context(.versions-grid) .form-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
