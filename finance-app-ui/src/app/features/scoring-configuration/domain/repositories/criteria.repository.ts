@@ -1,6 +1,6 @@
-import { Criterion, CreateCriterionInput } from '../models/criterion';
+import { ActivationStatus, Criterion, CreateCriterionInput } from '../models/criterion';
 
 export abstract class CriteriaRepository {
-  abstract getAll(): Promise<readonly Criterion[]>;
+  abstract getAll(status?: ActivationStatus | null): Promise<readonly Criterion[]>;
   abstract create(input: CreateCriterionInput): Promise<Criterion>;
 }

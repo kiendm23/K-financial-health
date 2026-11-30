@@ -50,6 +50,34 @@
         }
       </div>
       <div class="field">
+        <label for="criterion-status">Trạng thái</label>
+        @if (mode() === 'create') {
+          <div class="select-wrapper">
+            <select
+              id="criterion-status"
+              name="status"
+              formControlName="status"
+              [class.invalid]="fieldError('status')"
+              [attr.aria-invalid]="!!fieldError('status')"
+              [attr.aria-describedby]="fieldError('status') ? 'criterion-status-error' : null"
+            >
+              <option value="ACTIVE">Hoạt động</option>
+              <option value="INACTIVE">Ngừng hoạt động</option>
+            </select>
+          </div>
+          @if (fieldError('status'); as message) {
+            <p class="field-error" id="criterion-status-error">{{ message }}</p>
+          }
+        } @else {
+          <input
+            id="criterion-status"
+            type="text"
+            [value]="statusLabel(criterion()?.status)"
+            readonly
+          />
+        }
+      </div>
+      <div class="field">
         <label for="criterion-description">Mô tả</label>
         <textarea
           id="criterion-description"

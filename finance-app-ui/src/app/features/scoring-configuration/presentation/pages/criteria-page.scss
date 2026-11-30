@@ -72,7 +72,7 @@ table {
   width: 100px;
 }
 .status-column {
-  width: 160px;
+  width: 176px;
 }
 th {
   padding: 15px 22px;
@@ -124,6 +124,7 @@ tbody tr:not(.loading-row):hover {
   cursor: wait;
 }
 .criterion-status {
+  padding-inline: 14px;
   color: #64748b;
 }
 .empty-state {
@@ -225,6 +226,29 @@ button:focus-visible {
     width: 64px;
   }
   .status-column {
-    width: 96px;
+    width: 112px;
+  }
+}
+
+.status-badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.status-badge.is-active {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.status-badge.is-inactive {
+  background: #f1f5f9;
+  color: #475569;
+}
+@media (max-width: 640px) {
+  .criterion-status {
+    padding-inline: 8px;
   }
 }

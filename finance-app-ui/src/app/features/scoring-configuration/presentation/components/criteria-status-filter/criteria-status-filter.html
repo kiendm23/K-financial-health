@@ -1,0 +1,18 @@
+<div class="status-filter">
+  <label for="criteria-status-filter">Trạng thái</label>
+  <div class="select-wrapper">
+    <select
+      id="criteria-status-filter"
+      [value]="invalid() ? 'INVALID_FILTER' : (value() ?? '')"
+      [disabled]="disabled()"
+      [attr.aria-invalid]="invalid()"
+      [attr.aria-controls]="invalid() ? null : 'criteria-table'"
+      (change)="change($event)"
+    >
+      <option value="INVALID_FILTER" disabled [hidden]="!invalid()">Trạng thái không hợp lệ</option>
+      <option value="">Tất cả trạng thái</option>
+      <option value="ACTIVE">Hoạt động</option>
+      <option value="INACTIVE">Ngừng hoạt động</option>
+    </select>
+  </div>
+</div>

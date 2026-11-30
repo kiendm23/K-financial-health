@@ -2,7 +2,7 @@ import { inject, Injectable, signal } from '@angular/core';
 import { CreateCriterionUseCase } from '../../application/use-cases/create-criterion.use-case';
 import { ListCriteriaUseCase } from '../../application/use-cases/list-criteria.use-case';
 import { CriteriaError } from '../../domain/errors/criteria-error';
-import { Criterion, CreateCriterionInput } from '../../domain/models/criterion';
+import { ActivationStatus, Criterion, CreateCriterionInput } from '../../domain/models/criterion';
 
 @Injectable()
 export class CriteriaFacade {
@@ -13,6 +13,9 @@ export class CriteriaFacade {
   private readonly savingState = signal(false);
   private readonly listFailure = signal<CriteriaError | null>(null);
   private readonly saveFailure = signal<CriteriaError | null>(null);
+  private currentStatus: ActivationStatus | null = null;
+  private revision = 0;
+  private contextVersion = 0;
 
   readonly criteria = this.items.asReadonly();
   readonly loading = this.loadingState.asReadonly();
@@ -20,19 +23,20 @@ export class CriteriaFacade {
   readonly loadError = this.listFailure.asReadonly();
   readonly createError = this.saveFailure.asReadonly();
 
-  async load(): Promise<void> {
-    if (this.loadingState() || this.savingState()) {
-      return;
-    }
+  async load(status: ActivationStatus | null = null): Promise<void> {
+    const revision = ++this.revision;
+    this.currentStatus = status;
     this.loadingState.set(true);
     this.listFailure.set(null);
     this.items.set([]);
     try {
-      this.items.set(this.sorted(await this.listCriteria.execute()));
+      const items = await this.listCriteria.execute(status);
+      // Only the latest filter request may update the visible list.
+      if (revision === this.revision) this.items.set(this.sorted(items));
     } catch (error: unknown) {
-      this.listFailure.set(this.failure(error));
+      if (revision === this.revision) this.listFailure.set(this.failure(error));
     } finally {
-      this.loadingState.set(false);
+      if (revision === this.revision) this.loadingState.set(false);
     }
   }
 
@@ -40,17 +44,30 @@ export class CriteriaFacade {
     if (this.loadingState() || this.savingState()) {
       throw new CriteriaError('BUSY', 'Vui lòng chờ yêu cầu hiện tại hoàn tất.');
     }
+    const contextVersion = this.contextVersion;
     this.savingState.set(true);
     this.saveFailure.set(null);
     try {
       const created = await this.createCriterion.execute(input);
-      this.items.update((items) =>
-        this.sorted([...items.filter((item) => item.id !== created.id), created]),
-      );
+      if (contextVersion === this.contextVersion) {
+        if (this.loadingState()) {
+          // A browser history change can start a new filter while POST is pending.
+          await this.load(this.currentStatus);
+        } else {
+          this.items.update((items) => {
+            const retained = items.filter((item) => item.id !== created.id);
+            return this.sorted(
+              this.currentStatus === null || created.status === this.currentStatus
+                ? [...retained, created]
+                : retained,
+            );
+          });
+        }
+      }
       return created;
     } catch (error: unknown) {
       const failure = this.failure(error);
-      this.saveFailure.set(failure);
+      if (contextVersion === this.contextVersion) this.saveFailure.set(failure);
       throw failure;
     } finally {
       this.savingState.set(false);
@@ -58,6 +75,16 @@ export class CriteriaFacade {
   }
 
   clearCreateError(): void {
+    this.saveFailure.set(null);
+  }
+
+  reset(): void {
+    ++this.revision;
+    ++this.contextVersion;
+    this.currentStatus = null;
+    this.items.set([]);
+    this.loadingState.set(false);
+    this.listFailure.set(null);
     this.saveFailure.set(null);
   }
 

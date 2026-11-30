@@ -53,7 +53,8 @@ label {
   font-weight: 600;
 }
 input,
-textarea {
+textarea,
+select {
   box-sizing: border-box;
   display: block;
   width: 100%;
@@ -65,7 +66,8 @@ textarea {
   font: inherit;
   line-height: 1.5;
 }
-input {
+input,
+select {
   min-height: 52px;
 }
 textarea {
@@ -77,11 +79,13 @@ textarea:read-only {
   background: #f9fafb;
 }
 input:focus,
-textarea:focus {
+textarea:focus,
+select:focus {
   outline: 2px solid #94a3b8;
   outline-offset: 2px;
 }
-input.invalid {
+input.invalid,
+select.invalid {
   border-color: #b42318;
 }
 .field-error {
@@ -133,7 +137,8 @@ button:hover:not(:disabled) {
 }
 button:disabled,
 fieldset:disabled input,
-fieldset:disabled textarea {
+fieldset:disabled textarea,
+fieldset:disabled select {
   opacity: 0.65;
   cursor: wait;
 }
@@ -148,4 +153,24 @@ button:focus-visible {
   h2 {
     font-size: 19px;
   }
+}
+
+.select-wrapper {
+  position: relative;
+}
+select {
+  padding-right: 40px;
+  appearance: none;
+}
+.select-wrapper::after {
+  position: absolute;
+  top: 20px;
+  right: 18px;
+  width: 8px;
+  height: 8px;
+  border-right: 1.5px solid #64748b;
+  border-bottom: 1.5px solid #64748b;
+  transform: rotate(45deg);
+  content: '';
+  pointer-events: none;
 }

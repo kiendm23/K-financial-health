@@ -1,7 +1,11 @@
 import { Component, effect, inject, input, output, untracked } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
-import { Criterion, CreateCriterionInput } from '../../../domain/models/criterion';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import {
+  Criterion,
+  CreateCriterionInput,
+  ActivationStatus,
+} from '../../../domain/models/criterion';
 import { criterionText } from '../../forms/criteria.validators';
 
 @Component({
@@ -24,6 +28,7 @@ export class CriterionPanel {
   protected readonly form = this.builder.group({
     code: ['', [criterionText(20)]],
     name: ['', [criterionText(255)]],
+    status: this.builder.control<ActivationStatus>('ACTIVE', Validators.required),
     description: [''],
   });
 
@@ -35,6 +40,7 @@ export class CriterionPanel {
         this.form.reset({
           code: criterion?.code ?? '',
           name: criterion?.name ?? '',
+          status: criterion?.status ?? 'ACTIVE',
           description: criterion?.description ?? '',
         }),
       );
@@ -52,18 +58,30 @@ export class CriterionPanel {
     if (this.existingCodes().some((existing) => existing.trim() === code)) {
       this.form.controls.code.setErrors({ duplicate: true });
     }
-    if (this.form.invalid) {
+    if (this.form.invalid || !value.status) {
       return;
     }
-    this.save.emit({ ...value, description: value.description || null });
+    this.save.emit({ ...value, status: value.status, description: value.description || null });
   }
 
-  protected fieldError(name: 'code' | 'name'): string | null {
+  protected statusLabel(status: ActivationStatus | null | undefined): string {
+    switch (status) {
+      case 'ACTIVE':
+        return 'Hoạt động';
+      case 'INACTIVE':
+        return 'Ngừng hoạt động';
+      default:
+        return 'Chưa có thông tin';
+    }
+  }
+
+  protected fieldError(name: 'code' | 'name' | 'status'): string | null {
     const control = this.form.controls[name];
     if (!control.touched) {
       return null;
     }
     if (control.hasError('required')) {
+      if (name === 'status') return 'Vui lòng chọn trạng thái.';
       return name === 'code' ? 'Vui lòng nhập mã tiêu chí.' : 'Vui lòng nhập tên tiêu chí.';
     }
     if (control.hasError('codePointMax')) {

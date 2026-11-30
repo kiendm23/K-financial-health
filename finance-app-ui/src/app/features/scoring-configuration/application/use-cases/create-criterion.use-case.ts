@@ -8,6 +8,7 @@ export class CreateCriterionUseCase {
     return this.repository.create({
       code: input.code.trim(),
       name: input.name.trim(),
+      status: input.status,
       description: input.description?.trim() || null,
     });
   }
