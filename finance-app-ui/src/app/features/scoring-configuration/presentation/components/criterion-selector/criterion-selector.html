@@ -1,0 +1,13 @@
+<nav class="criterion-selector" aria-label="Chọn tiêu chí">
+  @for (criterion of criteria(); track criterion.id) {
+    <button
+      type="button"
+      [class.active]="activeId() === criterion.id"
+      [attr.aria-pressed]="activeId() === criterion.id"
+      [disabled]="busy()"
+      (click)="selectCriterion.emit(criterion.id)"
+    >
+      {{ criterion.code }} · {{ criterion.name }}
+    </button>
+  }
+</nav>

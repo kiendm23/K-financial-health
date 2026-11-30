@@ -1,0 +1,159 @@
+<nav class="breadcrumb" aria-label="Đường dẫn">
+  <a routerLink="/admin/criteria">Tiêu chí</a>
+  @if (selectedCriterion(); as criterion) {
+    <span aria-hidden="true">/</span> <span>{{ criterion.code }} {{ criterion.name }}</span>
+  }
+</nav>
+<header class="page-heading">
+  <h1>Đặc trưng của tiêu chí</h1>
+  <div class="page-actions">
+    <button class="reload-button" type="button" (click)="reloadCriteria()" [disabled]="busy()">
+      Làm mới
+    </button>
+  </div>
+</header>
+
+@if (data.criteriaLoading()) {
+  <div class="standalone-state" role="status">Đang tải danh sách tiêu chí…</div>
+} @else if (data.criteriaError(); as error) {
+  <div class="standalone-state load-error" role="alert">
+    <p>{{ error.message }}</p>
+    <button type="button" (click)="reloadCriteria()">Thử lại</button>
+  </div>
+} @else if (!data.criteria().length) {
+  <div class="standalone-state">
+    <p>Chưa có tiêu chí để quản lý đặc trưng.</p>
+    <a routerLink="/admin/criteria">Thêm tiêu chí</a>
+  </div>
+} @else {
+  <app-criterion-selector
+    [criteria]="data.criteria()"
+    [activeId]="selectedCriterion()?.id ?? null"
+    [busy]="data.saving()"
+    (selectCriterion)="selectCriterion($event)"
+  />
+
+  @if (selectedCriterion(); as criterion) {
+    @if (notification(); as message) {
+      <div class="notification" role="status">
+        <span>{{ message }}</span>
+        <button type="button" aria-label="Đóng thông báo" (click)="notification.set(null)">
+          ×
+        </button>
+      </div>
+    }
+    <div class="indicators-grid" [class.with-panel]="panelOpen() && !blocked()">
+      <section
+        class="table-card"
+        aria-label="Danh sách đặc trưng"
+        [attr.aria-busy]="data.loading()"
+      >
+        <header class="table-heading">
+          <h2>
+            {{ criterion.code }}
+            @if (!data.loading() && !data.loadError()) {
+              có {{ data.indicators().length }} đặc trưng
+            }
+          </h2>
+          <button
+            #addButton
+            class="add-button"
+            type="button"
+            [disabled]="busy() || blocked()"
+            (click)="startCreate()"
+          >
+            Thêm đặc trưng
+          </button>
+        </header>
+        <div class="table-scroll">
+          <table>
+            <colgroup>
+              <col class="code-column" />
+              <col />
+              <col class="status-column" />
+            </colgroup>
+            <thead>
+              <tr>
+                <th scope="col">Mã</th>
+                <th scope="col">Tên đặc trưng</th>
+                <th scope="col">Trạng thái</th>
+              </tr>
+            </thead>
+            <tbody>
+              @if (data.loading()) {
+                @for (row of [0, 1]; track row) {
+                  <tr class="loading-row" aria-hidden="true">
+                    <td><span class="skeleton short"></span></td>
+                    <td><span class="skeleton"></span></td>
+                    <td><span class="skeleton short"></span></td>
+                  </tr>
+                }
+              } @else if (!data.loadError()) {
+                @for (indicator of data.indicators(); track indicator.id) {
+                  <tr [class.selected]="panelOpen() && selected()?.id === indicator.id">
+                    <td class="indicator-code">{{ indicator.code }}</td>
+                    <td>
+                      <button
+                        class="indicator-name"
+                        type="button"
+                        (click)="showIndicator(indicator)"
+                        [disabled]="data.saving()"
+                      >
+                        {{ indicator.name }}
+                      </button>
+                    </td>
+                    <td class="indicator-status">
+                      <span
+                        title="Chưa có thông tin trạng thái"
+                        aria-label="Trạng thái chưa được cung cấp"
+                        >—</span
+                      >
+                    </td>
+                  </tr>
+                } @empty {
+                  <tr>
+                    <td class="empty-state" colspan="3">Tiêu chí này chưa có đặc trưng.</td>
+                  </tr>
+                }
+              }
+            </tbody>
+          </table>
+        </div>
+        @if (data.loading()) {
+          <p class="loading-status" role="status">Đang tải đặc trưng…</p>
+        }
+        @if (data.loadError(); as error) {
+          <div class="load-error" role="alert">
+            <p>{{ error.message }}</p>
+            <button type="button" (click)="reloadIndicators()" [disabled]="busy()">Thử lại</button>
+          </div>
+        }
+        @if (blocked() && data.createError(); as error) {
+          <div class="load-error" role="alert">
+            <p>{{ error.message }}</p>
+            <button type="button" (click)="reloadCriteria()" [disabled]="busy()">
+              Tải lại tiêu chí
+            </button>
+          </div>
+        }
+      </section>
+      @if (panelOpen() && !blocked()) {
+        <app-indicator-panel
+          [mode]="panelMode()"
+          [indicator]="selected()"
+          [criterionId]="criterion.id"
+          [existingCodes]="existingCodes()"
+          [busy]="busy()"
+          [error]="data.createError()?.message ?? null"
+          (save)="save($event)"
+          (close)="closePanel()"
+          (edited)="data.clearCreateError()"
+        />
+      }
+    </div>
+  } @else {
+    <div class="standalone-state" role="alert">
+      Không tìm thấy tiêu chí đã chọn. Vui lòng chọn một tiêu chí trong danh sách.
+    </div>
+  }
+}

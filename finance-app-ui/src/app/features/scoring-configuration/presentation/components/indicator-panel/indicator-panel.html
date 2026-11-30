@@ -1,0 +1,154 @@
+<section class="indicator-panel" aria-labelledby="indicator-panel-title" [attr.aria-busy]="busy()">
+  <header class="panel-heading">
+    <h2 id="indicator-panel-title">
+      {{ mode() === 'create' ? 'Thêm đặc trưng' : 'Chi tiết đặc trưng' }}
+    </h2>
+    <button
+      class="close-button"
+      type="button"
+      aria-label="Đóng khung đặc trưng"
+      [disabled]="busy()"
+      (click)="close.emit()"
+    >
+      ×
+    </button>
+  </header>
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <fieldset [disabled]="busy()">
+      <div class="field-row">
+        <div class="field">
+          <label for="indicator-code">Mã</label>
+          <input
+            id="indicator-code"
+            name="code"
+            type="text"
+            autocomplete="off"
+            formControlName="code"
+            [readOnly]="mode() === 'details'"
+            [class.invalid]="fieldError('code')"
+            [attr.aria-invalid]="!!fieldError('code')"
+            [attr.aria-describedby]="fieldError('code') ? 'indicator-code-error' : null"
+          />
+          @if (fieldError('code'); as message) {
+            <p class="field-error" id="indicator-code-error">{{ message }}</p>
+          }
+        </div>
+        <div class="field">
+          <label for="indicator-unit">Đơn vị</label>
+          <input
+            id="indicator-unit"
+            name="unit"
+            type="text"
+            autocomplete="off"
+            formControlName="unit"
+            [readOnly]="mode() === 'details'"
+            [class.invalid]="fieldError('unit')"
+            [attr.aria-invalid]="!!fieldError('unit')"
+            [attr.aria-describedby]="fieldError('unit') ? 'indicator-unit-error' : null"
+          />
+          @if (fieldError('unit'); as message) {
+            <p class="field-error" id="indicator-unit-error">{{ message }}</p>
+          }
+        </div>
+      </div>
+      <div class="field">
+        <label for="indicator-name">Tên đặc trưng</label>
+        <input
+          id="indicator-name"
+          name="name"
+          type="text"
+          autocomplete="off"
+          formControlName="name"
+          [readOnly]="mode() === 'details'"
+          [class.invalid]="fieldError('name')"
+          [attr.aria-invalid]="!!fieldError('name')"
+          [attr.aria-describedby]="fieldError('name') ? 'indicator-name-error' : null"
+        />
+        @if (fieldError('name'); as message) {
+          <p class="field-error" id="indicator-name-error">{{ message }}</p>
+        }
+      </div>
+      <div class="field">
+        <label for="indicator-value-type">Kiểu giá trị</label>
+        @if (mode() === 'details') {
+          <input id="indicator-value-type" type="text" [value]="valueTypeLabel()" readonly />
+        } @else {
+          <div class="select-wrapper">
+            <select
+              id="indicator-value-type"
+              name="valueType"
+              formControlName="valueType"
+              [class.invalid]="fieldError('valueType')"
+              [attr.aria-invalid]="!!fieldError('valueType')"
+              [attr.aria-describedby]="
+                fieldError('valueType') ? 'indicator-value-type-error' : null
+              "
+            >
+              <option value="" disabled>Chọn kiểu giá trị</option>
+              @for (option of valueTypes; track option.value) {
+                <option [value]="option.value">{{ option.label }}</option>
+              }
+            </select>
+          </div>
+          @if (fieldError('valueType'); as message) {
+            <p class="field-error" id="indicator-value-type-error">{{ message }}</p>
+          }
+        }
+      </div>
+      <div class="field">
+        <label for="indicator-measurement-role">Vai trò đo lường</label>
+        @if (mode() === 'details') {
+          <input id="indicator-measurement-role" type="text" [value]="roleLabel()" readonly />
+        } @else {
+          <div class="select-wrapper">
+            <select
+              id="indicator-measurement-role"
+              name="measurementRole"
+              formControlName="measurementRole"
+              [class.invalid]="fieldError('measurementRole')"
+              [attr.aria-invalid]="!!fieldError('measurementRole')"
+              [attr.aria-describedby]="
+                fieldError('measurementRole') ? 'indicator-role-error' : null
+              "
+            >
+              <option value="" disabled>Chọn vai trò đo lường</option>
+              @for (option of roles; track option.value) {
+                <option [value]="option.value">{{ option.label }}</option>
+              }
+            </select>
+          </div>
+          @if (fieldError('measurementRole'); as message) {
+            <p class="field-error" id="indicator-role-error">{{ message }}</p>
+          }
+        }
+      </div>
+      <div class="field">
+        <label for="indicator-description">Mô tả</label>
+        <textarea
+          id="indicator-description"
+          name="description"
+          rows="4"
+          formControlName="description"
+          [readOnly]="mode() === 'details'"
+        ></textarea>
+      </div>
+      @if (error(); as message) {
+        <p class="error-message" role="alert">{{ message }}</p>
+      }
+      <footer class="panel-actions">
+        @if (mode() === 'create') {
+          <button class="save-button" type="submit" [disabled]="busy()">
+            {{ busy() ? 'Đang xử lý…' : 'Lưu' }}
+          </button>
+          <button class="cancel-button" type="button" [disabled]="busy()" (click)="close.emit()">
+            Hủy
+          </button>
+        } @else {
+          <button class="cancel-button full-width" type="button" (click)="close.emit()">
+            Đóng
+          </button>
+        }
+      </footer>
+    </fieldset>
+  </form>
+</section>
