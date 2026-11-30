@@ -1,0 +1,190 @@
+<header class="page-heading">
+  <h1>Công thức</h1>
+  <div class="page-actions">
+    <button
+      class="secondary-button"
+      type="button"
+      [disabled]="data.saving() || data.loading() || !filter().valid"
+      (click)="reload()"
+    >
+      Làm mới
+    </button>
+    <button
+      class="primary-button"
+      type="button"
+      [disabled]="data.saving() || forbidden()"
+      (click)="startCreate()"
+    >
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+      Tạo công thức
+    </button>
+  </div>
+</header>
+@if (notification(); as message) {
+  <div class="notification" role="status">
+    <span>{{ message }}</span><button
+      type="button"
+      aria-label="Đóng thông báo"
+      (click)="notification.set(null)"
+    >
+      ×
+    </button>
+  </div>
+}
+<div class="formula-workspace">
+  <section class="list-card" aria-labelledby="formula-list-title">
+    <header class="card-heading"><h2 id="formula-list-title">Danh sách công thức</h2></header>
+    <form [formGroup]="filterForm" (ngSubmit)="applyFilter()" novalidate>
+      <fieldset class="filter-bar" [disabled]="data.saving()">
+        <div class="filter-field">
+          <label for="formula-code-filter">Mã công thức</label>
+          <input
+            id="formula-code-filter"
+            name="code"
+            type="text"
+            placeholder="Nhập đầy đủ mã công thức"
+            autocomplete="off"
+            formControlName="code"
+            [attr.aria-invalid]="
+              filterForm.controls.code.touched && filterForm.controls.code.invalid
+            "
+            [attr.aria-describedby]="
+              filterForm.controls.code.touched && filterForm.controls.code.invalid
+                ? 'formula-filter-error'
+                : null
+            "
+          />
+        </div>
+        <button class="secondary-button" type="submit">Áp dụng</button>
+        <button class="text-button" type="button" (click)="clearFilter()">Xóa lọc</button>
+      </fieldset>
+      @if (filterForm.controls.code.touched && filterForm.controls.code.invalid) {
+        <p class="filter-error" id="formula-filter-error">Mã công thức tối đa 100 ký tự.</p>
+      }
+    </form>
+    @if (!filter().valid) {
+      <div class="error-state" role="alert">
+        <p>
+          Mã công thức trên URL không hợp lệ. Nhập mã có nội dung, tối đa 100 ký tự hoặc xóa bộ lọc.
+        </p>
+        <button
+          type="button"
+          class="secondary-button"
+          [disabled]="data.saving()"
+          (click)="clearFilter()"
+        >
+          Xóa bộ lọc
+        </button>
+      </div>
+    } @else {
+      <div class="table-scroll">
+        <table [attr.aria-busy]="data.loading()">
+          <colgroup>
+            <col class="code-column" />
+            <col class="version-column" />
+            <col />
+          </colgroup>
+          <thead>
+            <tr>
+              <th scope="col">Mã công thức</th>
+              <th scope="col">Phiên bản</th>
+              <th scope="col">Bộ xử lý</th>
+            </tr>
+          </thead>
+          <tbody>
+            @if (data.loading()) {
+              @for (row of [0, 1, 2]; track row) {
+                <tr aria-hidden="true">
+                  <td><span class="skeleton"></span></td>
+                  <td><span class="skeleton"></span></td>
+                  <td><span class="skeleton"></span></td>
+                </tr>
+              }
+            } @else if (!data.loadError()) {
+              @for (formula of data.formulas(); track formula.id) {
+                <tr
+                  class="formula-row"
+                  [class.selected]="mode() === 'details' && data.formula()?.id === formula.id"
+                  [class.is-disabled]="data.saving()"
+                  [attr.aria-disabled]="data.saving() ? 'true' : null"
+                  (click)="select(formula)"
+                >
+                  <td>
+                    <button
+                      class="formula-code"
+                      [title]="
+                        'Xem chi tiết công thức ' + formula.code + ', phiên bản ' + formula.version
+                      "
+                      type="button"
+                      [disabled]="data.saving()"
+                      (click)="$event.stopPropagation(); select(formula)"
+                      [attr.aria-label]="
+                        'Xem chi tiết công thức ' + formula.code + ', phiên bản ' + formula.version
+                      "
+                    >
+                      {{ formula.code }}
+                    </button>
+                  </td>
+                  <td>{{ formula.version }}</td>
+                  <td [title]="formula.implementationKey">
+                    {{ implementationLabel(formula.implementationKey) }}
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td class="empty-cell" colspan="3">
+                    {{
+                      filter().code
+                        ? 'Không có công thức phù hợp với mã đã chọn.'
+                        : 'Chưa có công thức.'
+                    }}
+                  </td>
+                </tr>
+              }
+            }
+          </tbody>
+        </table>
+      </div>
+      @if (data.loading()) {
+        <p class="loading-state" role="status">Đang tải danh sách công thức…</p>
+      }
+      @if (data.loadError(); as error) {
+        <div class="error-state" role="alert">
+          <p>{{ error.message }}</p>
+          <button
+            class="secondary-button"
+            type="button"
+            [disabled]="data.saving()"
+            (click)="reload()"
+          >
+            Thử lại
+          </button>
+        </div>
+      }
+    }
+  </section>
+  @if (mode() === 'create') {
+    <app-formula-form
+      [source]="source()"
+      [version]="initialVersion()"
+      [resetKey]="formRevision()"
+      [busy]="data.saving()"
+      [blocked]="forbidden()"
+      [error]="
+        data.createError()?.message ?? (forbidden() ? (data.loadError()?.message ?? null) : null)
+      "
+      (save)="save($event)"
+      (cancel)="cancelCreate()"
+      (edited)="data.clearCreateError()"
+    />
+  } @else {
+    <app-formula-details
+      [formula]="data.formula()"
+      [loading]="data.detailLoading()"
+      [error]="data.detailError()?.message ?? null"
+      [copyEnabled]="nextVersion() !== null && !data.saving() && !forbidden()"
+      (retry)="retryDetail()"
+      (copyVersion)="copyVersion()"
+    />
+  }
+</div>

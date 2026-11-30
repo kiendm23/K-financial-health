@@ -1,0 +1,259 @@
+:host {
+  display: block;
+}
+.page-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 28px;
+}
+h1 {
+  margin: 0;
+  color: #111827;
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.025em;
+}
+.page-actions {
+  display: flex;
+  gap: 12px;
+}
+button,
+input {
+  font: inherit;
+  font-size: 16px;
+}
+button {
+  min-height: 48px;
+  padding: 12px 18px;
+  border: 1px solid #d1d5db;
+  border-radius: 10px;
+  line-height: 1.5;
+  cursor: pointer;
+}
+.primary-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 50px;
+  border-color: #111827;
+  background: #111827;
+  color: white;
+  font-weight: 600;
+}
+.primary-button svg {
+  width: 18px;
+  height: 18px;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+button:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+.formula-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(420px, 560px);
+  gap: 28px;
+  align-items: start;
+}
+.list-card {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid #d1d5db;
+  border-radius: 14px;
+  background: white;
+}
+.card-heading {
+  padding: 23px 24px;
+  border-bottom: 1px solid #e5e7eb;
+}
+h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+.filter-bar {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  min-width: 0;
+  margin: 0;
+  padding: 22px 24px 26px;
+  border: 0;
+}
+.filter-field {
+  flex: 1;
+  min-width: 0;
+}
+label {
+  display: block;
+  margin-bottom: 8px;
+  color: #334155;
+  font-size: 16px;
+  font-weight: 600;
+}
+input {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  padding: 11px 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  line-height: 1.5;
+}
+input:disabled {
+  background: #f9fafb;
+  color: #64748b;
+  cursor: wait;
+}
+input::placeholder {
+  color: #64748b;
+  opacity: 1;
+}
+input:focus {
+  outline: 2px solid #94a3b8;
+  outline-offset: 2px;
+}
+input[aria-invalid='true'] {
+  border-color: #b42318;
+}
+.filter-error {
+  margin: -12px 24px 20px;
+  color: #b42318;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.secondary-button {
+  background: white;
+  color: #334155;
+}
+.text-button {
+  border-color: transparent;
+  background: transparent;
+  color: #52647d;
+}
+.table-scroll {
+  overflow-x: auto;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  text-align: left;
+}
+.code-column {
+  width: 24%;
+}
+.version-column {
+  width: 18%;
+}
+th {
+  padding: 15px 20px;
+  border-top: 1px solid #e5e7eb;
+  border-bottom: 1px solid #e5e7eb;
+  background: #f9fafb;
+  color: #334155;
+  font-size: 14px;
+  font-weight: 600;
+}
+td {
+  height: 76px;
+  padding: 16px 20px;
+  border-bottom: 1px solid #e5e7eb;
+  color: #111827;
+  font-size: 16px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+tbody tr:last-child td {
+  border-bottom: 0;
+}
+tbody tr.selected {
+  background: #f0f2f5;
+}
+.formula-code {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  color: #111827;
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.formula-code:hover:not(:disabled) {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.empty-cell {
+  height: 250px;
+  padding: 32px;
+  color: #64748b;
+  text-align: center;
+}
+.skeleton {
+  display: block;
+  width: 75%;
+  height: 14px;
+  border-radius: 4px;
+  background: #e5e7eb;
+}
+.loading-state {
+  margin: 0;
+  padding: 14px 24px;
+  color: #64748b;
+  font-size: 16px;
+}
+.error-state {
+  padding: 24px;
+}
+.error-state p {
+  margin: 0 0 16px;
+  color: #9b231b;
+  font-size: 16px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.notification {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 20px;
+  padding: 12px 16px;
+  border: 1px solid #bbdfc7;
+  border-radius: 10px;
+  background: #eff8f2;
+  color: #24613d;
+  font-size: 16px;
+  line-height: 1.5;
+}
+.notification button {
+  min-height: 0;
+  padding: 0 4px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 25px;
+}
+button:focus-visible {
+  outline: 3px solid #94a3b8;
+  outline-offset: 3px;
+}
+
+.formula-row {
+  cursor: pointer;
+}
+.formula-row:not(.is-disabled):not(.selected):hover {
+  background: #f8fafc;
+}
+.formula-row.is-disabled {
+  cursor: wait;
+}

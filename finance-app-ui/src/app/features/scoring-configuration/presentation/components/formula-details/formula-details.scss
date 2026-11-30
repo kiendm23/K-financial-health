@@ -1,0 +1,128 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+.detail-card {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid #111827;
+  border-radius: 14px;
+  background: white;
+}
+.card-heading {
+  padding: 23px 24px;
+  border-bottom: 1px solid #e5e7eb;
+}
+h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+.detail-content {
+  padding: 24px;
+}
+.formula-metadata {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px 16px;
+  margin: 0 0 26px;
+}
+.full-width {
+  grid-column: 1 / -1;
+}
+dt,
+h3 {
+  margin: 0 0 8px;
+  color: #334155;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+dd {
+  margin: 0;
+  color: #111827;
+  font-size: 16px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+dd code {
+  display: block;
+  margin-top: 6px;
+  color: #64748b;
+  font-size: 14px;
+}
+.detail-section + .detail-section {
+  margin-top: 24px;
+}
+pre {
+  max-height: 420px;
+  margin: 0;
+  padding: 16px;
+  overflow: auto;
+  border: 1px solid #d1d5db;
+  border-radius: 10px;
+  background: #f9fafb;
+  color: #111827;
+  font:
+    14px/1.7 ui-monospace,
+    SFMono-Regular,
+    Consolas,
+    monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.expression {
+  min-height: 100px;
+}
+.schema {
+  min-height: 130px;
+}
+.description {
+  margin: 0;
+  color: #334155;
+  font-size: 16px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.placeholder {
+  margin: 0;
+  padding: 24px 0;
+  color: #64748b;
+  font-size: 16px;
+  line-height: 1.6;
+}
+.error-state p {
+  margin: 0 0 16px;
+  color: #9b231b;
+  font-size: 16px;
+  line-height: 1.5;
+}
+button {
+  padding: 11px 16px;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  background: white;
+  color: #334155;
+  font: inherit;
+  font-size: 16px;
+  line-height: 1.5;
+  cursor: pointer;
+}
+footer {
+  margin-top: 26px;
+}
+.copy-button {
+  width: 100%;
+  border-color: #111827;
+  color: #111827;
+}
+button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+button:focus-visible {
+  outline: 3px solid #94a3b8;
+  outline-offset: 3px;
+}

@@ -1,0 +1,55 @@
+<aside class="detail-card" aria-labelledby="formula-detail-title" [attr.aria-busy]="loading()">
+  <header class="card-heading"><h2 id="formula-detail-title">Chi tiết công thức</h2></header>
+  <div class="detail-content">
+    @if (loading()) {
+      <p class="placeholder" role="status">Đang tải chi tiết công thức…</p>
+    } @else if (error(); as message) {
+      <div class="error-state" role="alert">
+        <p>{{ message }}</p>
+        <button type="button" (click)="retry.emit()">Thử lại</button>
+      </div>
+    } @else if (formula(); as item) {
+      <dl class="formula-metadata">
+        <div>
+          <dt>Mã công thức</dt>
+          <dd>{{ item.code }}</dd>
+        </div>
+        <div>
+          <dt>Phiên bản công thức</dt>
+          <dd>{{ item.version }}</dd>
+        </div>
+        <div class="full-width">
+          <dt>Bộ xử lý</dt>
+          <dd>
+            {{ implementationLabel(item.implementationKey)
+            }}<code>{{ item.implementationKey }}</code>
+          </dd>
+        </div>
+      </dl>
+      <section class="detail-section" aria-labelledby="formula-expression-title">
+        <h3 id="formula-expression-title">Biểu thức</h3>
+        <pre class="expression">{{ item.expression }}</pre>
+      </section>
+      <section class="detail-section" aria-labelledby="formula-schema-title">
+        <h3 id="formula-schema-title">Cấu trúc đầu vào</h3>
+        <pre class="schema">{{ item.inputSchema | json }}</pre>
+      </section>
+      <section class="detail-section" aria-labelledby="formula-description-title">
+        <h3 id="formula-description-title">Mô tả</h3>
+        <p class="description">{{ item.description || '—' }}</p>
+      </section>
+      <footer>
+        <button
+          class="copy-button"
+          type="button"
+          [disabled]="!copyEnabled()"
+          (click)="copyVersion.emit()"
+        >
+          Tạo phiên bản mới từ công thức này
+        </button>
+      </footer>
+    } @else {
+      <p class="placeholder">Bấm vào một hàng trong bảng để xem chi tiết công thức.</p>
+    }
+  </div>
+</aside>
