@@ -1,4 +1,7 @@
+import { provideScoringModels } from '../scoring-models/scoring-model.providers';
 import { Routes } from '@angular/router';
+import { provideFormulas } from '../scoring-configuration/formula.providers';
+import { provideIndicators } from '../scoring-configuration/indicator.providers';
 import { provideScoringConfiguration } from '../scoring-configuration/scoring-configuration.providers';
 
 export const ADMIN_ROUTES: Routes = [
@@ -7,6 +10,47 @@ export const ADMIN_ROUTES: Routes = [
     loadComponent: () =>
       import('./presentation/layout/admin-layout').then((module) => module.AdminLayout),
     children: [
+      {
+        path: 'model-versions',
+        providers: [provideScoringModels()],
+        children: [
+          {
+            path: '',
+            pathMatch: 'full',
+            title: 'Phiên bản mô hình | Finance App',
+            loadComponent: () =>
+              import('../scoring-models/presentation/pages/model-versions-page').then(
+                (module) => module.ModelVersionsPage,
+              ),
+          },
+          {
+            path: ':versionId',
+            title: 'Cấu hình phiên bản | Finance App',
+            loadComponent: () =>
+              import('../scoring-models/presentation/pages/draft-model-page').then(
+                (module) => module.DraftModelPage,
+              ),
+          },
+        ],
+      },
+      {
+        path: 'formulas',
+        providers: [provideFormulas()],
+        title: 'Công thức | Finance App',
+        loadComponent: () =>
+          import('../scoring-configuration/presentation/pages/formulas-page').then(
+            (module) => module.FormulasPage,
+          ),
+      },
+      {
+        path: 'indicators',
+        title: 'Quản lý đặc trưng | Finance App',
+        providers: [provideScoringConfiguration(), provideIndicators()],
+        loadComponent: () =>
+          import('../scoring-configuration/presentation/pages/indicators-page').then(
+            (module) => module.IndicatorsPage,
+          ),
+      },
       { path: '', pathMatch: 'full', redirectTo: 'criteria' },
       {
         path: 'criteria',

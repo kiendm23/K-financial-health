@@ -23,23 +23,30 @@
           ariaCurrentWhenActive="page"
           >1. Tiêu chí</a
         >
-        <button class="nav-item" type="button" disabled title="Giao diện đặc trưng chưa khả dụng">
-          2. Đặc trưng
-        </button>
-        <button
+        <a
           class="nav-item"
-          type="button"
-          disabled
-          title="Giao diện công thức và chạy thử chưa khả dụng"
+          routerLink="/admin/indicators"
+          routerLinkActive="active"
+          ariaCurrentWhenActive="page"
+          >2. Đặc trưng</a
         >
-          3. Công thức &amp; chạy thử
-        </button>
+        <a
+          class="nav-item"
+          routerLink="/admin/formulas"
+          routerLinkActive="active"
+          ariaCurrentWhenActive="page"
+          >3. Công thức</a
+        >
       </div>
       <div class="nav-section">
         <p class="nav-title">PHIÊN BẢN</p>
-        <button class="nav-item" type="button" disabled title="Lịch sử phiên bản chưa khả dụng">
-          Lịch sử phiên bản
-        </button>
+        <a
+          class="nav-item"
+          routerLink="/admin/model-versions"
+          routerLinkActive="active"
+          ariaCurrentWhenActive="page"
+          >Phiên bản mô hình</a
+        >
       </div>
     </nav>
   </aside>
