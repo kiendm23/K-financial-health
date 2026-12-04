@@ -34,7 +34,7 @@ public class ModelCriterionJpaEntity {
             foreignKey = @ForeignKey(name = "fk_model_criterion_definition"))
     private CriterionJpaEntity criterion;
 
-    // Chưa có module ScoringRule; giữ FK hiện có trong DB và bảo toàn ID khi sửa trọng số.
+    // Tham chiếu rule tạo điểm tiêu chí; service kiểm tra hợp đồng trước khi ghi.
     @Column(name = "scoring_rule_id")
     private Long scoringRuleId;
 

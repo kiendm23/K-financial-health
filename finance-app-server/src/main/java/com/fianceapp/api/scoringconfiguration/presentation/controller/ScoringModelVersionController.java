@@ -2,13 +2,16 @@ package com.fianceapp.api.scoringconfiguration.presentation.controller;
 
 import com.fianceapp.api.scoringconfiguration.application.model.CreateScoringModelVersionRequest;
 import com.fianceapp.api.scoringconfiguration.application.model.ScoringModelVersionResponse;
+import com.fianceapp.api.scoringconfiguration.application.model.ScoringModelVersionValidationResponse;
 import com.fianceapp.api.scoringconfiguration.application.model.UpdateScoringModelVersionRequest;
 import com.fianceapp.api.scoringconfiguration.application.usecase.ScoringModelVersionUseCase;
+import com.fianceapp.api.scoringconfiguration.application.usecase.ValidateScoringModelVersionUseCase;
 import com.fianceapp.api.scoringconfiguration.domain.model.ScoringModelVersionStatus;
 import com.fianceapp.api.scoringconfiguration.presentation.dto.CreateScoringModelVersionHttpRequest;
 import com.fianceapp.api.scoringconfiguration.presentation.dto.UpdateScoringModelVersionHttpRequest;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.CacheControl;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -27,9 +30,11 @@ import java.util.List;
 @PreAuthorize("hasRole('ADMIN')")
 public class ScoringModelVersionController {
     private final ScoringModelVersionUseCase versions;
+    private final ValidateScoringModelVersionUseCase validation;
 
-    public ScoringModelVersionController(ScoringModelVersionUseCase versions) {
+    public ScoringModelVersionController(ScoringModelVersionUseCase versions, ValidateScoringModelVersionUseCase validation) {
         this.versions = versions;
+        this.validation = validation;
     }
 
     @PostMapping
@@ -49,6 +54,11 @@ public class ScoringModelVersionController {
     @GetMapping("/{id}")
     public ResponseEntity<ScoringModelVersionResponse> getById(@PathVariable("id") Long id) {
         return ResponseEntity.ok(versions.getById(id));
+    }
+
+    @GetMapping("/{id}/validation")
+    public ResponseEntity<ScoringModelVersionValidationResponse> validate(@PathVariable("id") Long id) {
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(validation.validate(id));
     }
 
     @PatchMapping("/{id}")

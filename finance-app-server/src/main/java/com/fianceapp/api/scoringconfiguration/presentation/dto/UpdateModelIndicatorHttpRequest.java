@@ -9,10 +9,14 @@ import java.util.Map;
 @Getter
 public class UpdateModelIndicatorHttpRequest {
     private Long formulaId;
+    private Long scoringRuleId;
     private Map<String, Object> formulaParameters;
 
     @JsonIgnore
     private boolean formulaIdProvided;
+
+    @JsonIgnore
+    private boolean scoringRuleIdProvided;
 
     @JsonIgnore
     private boolean formulaParametersProvided;
@@ -21,6 +25,12 @@ public class UpdateModelIndicatorHttpRequest {
     public void setFormulaId(Long formulaId) {
         this.formulaId = formulaId;
         this.formulaIdProvided = true;
+    }
+
+    @JsonSetter("scoringRuleId")
+    public void setScoringRuleId(Long scoringRuleId) {
+        this.scoringRuleId = scoringRuleId;
+        this.scoringRuleIdProvided = true;
     }
 
     @JsonSetter("formulaParameters")

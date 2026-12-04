@@ -22,7 +22,7 @@ import java.net.URI;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/scoring-model-versions/{modelVersionId}/criteria")
+@RequestMapping("/api/scoring-model-versions/{modelVersionId}/model-criteria")
 @PreAuthorize("hasRole('ADMIN')")
 public class ModelCriterionController {
     private final ModelCriterionUseCase configurations;
@@ -38,10 +38,11 @@ public class ModelCriterionController {
         ModelCriterionResponse response = configurations.create(new CreateModelCriterionRequest(
                 modelVersionId,
                 request.getCriterionId(),
-                request.getWeight()
+                request.getWeight(),
+                request.getScoringRuleId()
         ));
         return ResponseEntity.created(URI
-                .create("/api/scoring-model-versions/" + modelVersionId + "/criteria/" + response.getId()))
+                .create("/api/scoring-model-versions/" + modelVersionId + "/model-criteria/" + response.getId()))
                 .body(response);
     }
 
@@ -63,11 +64,9 @@ public class ModelCriterionController {
             @PathVariable("modelVersionId") Long modelVersionId,
             @PathVariable("modelCriterionId") Long modelCriterionId,
             @RequestBody UpdateModelCriterionHttpRequest request) {
-        if (!request.isWeightProvided()) {
-            throw new IllegalArgumentException("Phải gửi trường weight; gửi null để đưa trọng số về chưa chốt");
-        }
         return ResponseEntity.ok(configurations.update(new UpdateModelCriterionRequest(
-                modelVersionId, modelCriterionId, request.getWeight())));
+                modelVersionId, modelCriterionId, request.getWeight(), request.isWeightProvided(),
+                request.getScoringRuleId(), request.isScoringRuleIdProvided())));
     }
 
     @DeleteMapping("/{modelCriterionId}")

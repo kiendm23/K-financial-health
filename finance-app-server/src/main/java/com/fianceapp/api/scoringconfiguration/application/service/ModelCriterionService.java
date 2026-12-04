@@ -8,19 +8,24 @@ import com.fianceapp.api.scoringconfiguration.application.exception.ModelCriteri
 import com.fianceapp.api.scoringconfiguration.application.exception.ModelCriterionNotFoundException;
 import com.fianceapp.api.scoringconfiguration.application.exception.ScoringModelVersionNotEditableException;
 import com.fianceapp.api.scoringconfiguration.application.exception.ScoringModelVersionNotFoundException;
+import com.fianceapp.api.scoringconfiguration.application.exception.ScoringRuleNotFoundException;
 import com.fianceapp.api.scoringconfiguration.application.model.CreateModelCriterionRequest;
 import com.fianceapp.api.scoringconfiguration.application.model.ModelCriterionResponse;
 import com.fianceapp.api.scoringconfiguration.application.model.UpdateModelCriterionRequest;
 import com.fianceapp.api.scoringconfiguration.application.repository.CriterionRepository;
 import com.fianceapp.api.scoringconfiguration.application.repository.ModelCriterionRepository;
 import com.fianceapp.api.scoringconfiguration.application.repository.ScoringModelVersionRepository;
+import com.fianceapp.api.scoringconfiguration.application.repository.ScoringRuleRepository;
 import com.fianceapp.api.scoringconfiguration.application.usecase.ModelCriterionUseCase;
 import com.fianceapp.api.scoringconfiguration.domain.model.ActivationStatus;
 import com.fianceapp.api.scoringconfiguration.domain.model.Criterion;
+import com.fianceapp.api.scoringconfiguration.domain.model.CriterionScoringRulePolicy;
 import com.fianceapp.api.scoringconfiguration.domain.model.ModelCriterion;
 import com.fianceapp.api.scoringconfiguration.domain.model.ScoringModelVersion;
 import com.fianceapp.api.scoringconfiguration.domain.model.ScoringModelVersionStatus;
+import com.fianceapp.api.scoringconfiguration.domain.model.ScoringRule;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Objects;
 
@@ -28,13 +33,15 @@ public class ModelCriterionService implements ModelCriterionUseCase {
     private final ModelCriterionRepository configurations;
     private final ScoringModelVersionRepository versions;
     private final CriterionRepository criteria;
+    private final ScoringRuleRepository rules;
     private final TransactionRunner transactions;
 
     public ModelCriterionService(ModelCriterionRepository configurations, ScoringModelVersionRepository versions,
-                                  CriterionRepository criteria, TransactionRunner transactions) {
+                                  CriterionRepository criteria, ScoringRuleRepository rules, TransactionRunner transactions) {
         this.configurations = Objects.requireNonNull(configurations, "ModelCriterionRepository không được null");
         this.versions = Objects.requireNonNull(versions, "ScoringModelVersionRepository không được null");
         this.criteria = Objects.requireNonNull(criteria, "CriterionRepository không được null");
+        this.rules = Objects.requireNonNull(rules, "ScoringRuleRepository không được null");
         this.transactions = Objects.requireNonNull(transactions, "TransactionRunner không được null");
     }
 
@@ -45,6 +52,9 @@ public class ModelCriterionService implements ModelCriterionUseCase {
         }
         requireValidId(request.getModelVersionId(), "ID phiên bản mô hình");
         requireValidId(request.getCriterionId(), "ID tiêu chí");
+        if (request.getScoringRuleId() != null) {
+            requireValidId(request.getScoringRuleId(), "ID quy tắc chấm điểm");
+        }
         return transactions.required(() -> {
             requireEditableVersion(request.getModelVersionId());
             Criterion criterion = criteria.findById(request.getCriterionId())
@@ -52,7 +62,9 @@ public class ModelCriterionService implements ModelCriterionUseCase {
             if (criterion.getStatus() != ActivationStatus.ACTIVE) {
                 throw new CriterionInactiveException(criterion.getId());
             }
-            ModelCriterion configuration = new ModelCriterion(request.getModelVersionId(), criterion, request.getWeight());
+            requireCompatibleRule(criterion, request.getScoringRuleId());
+            ModelCriterion configuration = new ModelCriterion(null, request.getModelVersionId(), criterion,
+                    request.getScoringRuleId(), request.getWeight());
             if (configurations.existsByModelVersionIdAndCriterionId(request.getModelVersionId(), criterion.getId())) {
                 throw new ModelCriterionAlreadyExistsException(request.getModelVersionId(), criterion.getId());
             }
@@ -80,10 +92,22 @@ public class ModelCriterionService implements ModelCriterionUseCase {
         }
         requireValidId(request.getModelVersionId(), "ID phiên bản mô hình");
         requireValidId(request.getModelCriterionId(), "ID cấu hình tiêu chí");
+        if (!request.isWeightProvided() && !request.isScoringRuleIdProvided()) {
+            throw new IllegalArgumentException("Phải gửi weight hoặc scoringRuleId để cập nhật cấu hình tiêu chí");
+        }
+        if (request.isScoringRuleIdProvided() && request.getScoringRuleId() != null) {
+            requireValidId(request.getScoringRuleId(), "ID quy tắc chấm điểm");
+        }
         return transactions.required(() -> {
             requireEditableVersion(request.getModelVersionId());
             ModelCriterion current = requireConfiguration(request.getModelVersionId(), request.getModelCriterionId());
-            return ModelCriterionResponse.from(configurations.save(current.withWeight(request.getWeight())));
+            BigDecimal weight = request.isWeightProvided() ? request.getWeight() : current.getWeight();
+            Long scoringRuleId = request.isScoringRuleIdProvided()
+                    ? request.getScoringRuleId() : current.getScoringRuleId();
+            requireCompatibleRule(current.getCriterion(), scoringRuleId);
+            ModelCriterion updated = new ModelCriterion(current.getId(), current.getModelVersionId(),
+                    current.getCriterion(), scoringRuleId, weight);
+            return ModelCriterionResponse.from(configurations.save(updated));
         });
     }
 
@@ -120,6 +144,16 @@ public class ModelCriterionService implements ModelCriterionUseCase {
     private ModelCriterion requireConfiguration(Long modelVersionId, Long modelCriterionId) {
         return configurations.findByIdAndModelVersionId(modelCriterionId, modelVersionId)
                 .orElseThrow(() -> new ModelCriterionNotFoundException(modelVersionId, modelCriterionId));
+    }
+
+    private void requireCompatibleRule(Criterion criterion, Long scoringRuleId) {
+        if (scoringRuleId == null) {
+            return;
+        }
+        requireValidId(scoringRuleId, "ID quy tắc chấm điểm");
+        ScoringRule rule = rules.findById(scoringRuleId)
+                .orElseThrow(() -> new ScoringRuleNotFoundException(scoringRuleId));
+        CriterionScoringRulePolicy.requireCompatible(criterion, rule);
     }
 
     private static void requireValidId(Long id, String fieldName) {

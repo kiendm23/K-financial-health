@@ -18,5 +18,8 @@ public class CreateModelIndicatorHttpRequest {
     @Positive(message = "ID công thức phải lớn hơn 0")
     private Long formulaId;
 
+    @Positive(message = "ID quy tắc chấm điểm phải lớn hơn 0")
+    private Long scoringRuleId;
+
     private Map<String, Object> formulaParameters;
 }

@@ -15,4 +15,7 @@ public class CreateModelCriterionHttpRequest {
     private Long criterionId;
 
     private BigDecimal weight;
+
+    @Positive(message = "ID quy tắc chấm điểm phải lớn hơn 0")
+    private Long scoringRuleId;
 }

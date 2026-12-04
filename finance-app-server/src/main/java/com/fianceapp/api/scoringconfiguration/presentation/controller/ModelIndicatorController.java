@@ -22,7 +22,7 @@ import java.net.URI;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/scoring-model-versions/{modelVersionId}/criteria/{modelCriterionId}/indicators")
+@RequestMapping("/api/scoring-model-versions/{modelVersionId}/model-criteria/{modelCriterionId}/model-indicators")
 @PreAuthorize("hasRole('ADMIN')")
 public class ModelIndicatorController {
     private final ModelIndicatorUseCase configurations;
@@ -38,7 +38,7 @@ public class ModelIndicatorController {
             @Valid @RequestBody CreateModelIndicatorHttpRequest request) {
         ModelIndicatorResponse response = configurations.create(new CreateModelIndicatorRequest(
                 modelVersionId, modelCriterionId, request.getIndicatorId(), request.getFormulaId(),
-                request.getFormulaParameters()));
+                request.getScoringRuleId(), request.getFormulaParameters()));
         return ResponseEntity.created(URI.create(basePath(modelVersionId, modelCriterionId) + "/" + response.getId()))
                 .body(response);
     }
@@ -67,6 +67,7 @@ public class ModelIndicatorController {
         return ResponseEntity.ok(configurations.update(new UpdateModelIndicatorRequest(
                 modelVersionId, modelCriterionId, modelIndicatorId,
                 request.getFormulaId(), request.isFormulaIdProvided(),
+                request.getScoringRuleId(), request.isScoringRuleIdProvided(),
                 request.getFormulaParameters(), request.isFormulaParametersProvided())));
     }
 
@@ -80,6 +81,6 @@ public class ModelIndicatorController {
     }
 
     private static String basePath(Long modelVersionId, Long modelCriterionId) {
-        return "/api/scoring-model-versions/" + modelVersionId + "/criteria/" + modelCriterionId + "/indicators";
+        return "/api/scoring-model-versions/" + modelVersionId + "/model-criteria/" + modelCriterionId + "/model-indicators";
     }
 }
