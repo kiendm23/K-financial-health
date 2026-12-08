@@ -1,0 +1,112 @@
+@use '../styles/finance-controls';
+.table-scroll {
+  overflow-x: auto;
+}
+table {
+  width: 100%;
+  min-width: 660px;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 14px;
+}
+th {
+  padding: 13px 20px;
+  background: #f6f7f9;
+  color: #5b6676;
+  font-weight: 500;
+  font-size: 13px;
+}
+td {
+  height: 56px;
+  padding: 12px 20px;
+  border-top: 1px solid #eef1f4;
+}
+.description {
+  font-weight: 500;
+  overflow-wrap: anywhere;
+  max-width: 340px;
+  min-width: 150px;
+}
+.date-column {
+  width: 19%;
+  white-space: nowrap;
+  color: #334155;
+  font-variant-numeric: tabular-nums;
+}
+.paid-date {
+  white-space: nowrap;
+  color: #334155;
+}
+.amount {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.amount strong {
+  font-weight: 600;
+}
+.actions-column {
+  width: 88px;
+}
+.row-actions {
+  padding: 8px 10px;
+  text-align: right;
+  white-space: nowrap;
+}
+.row-actions app-finance-icon {
+  width: 16px;
+  height: 16px;
+}
+.delete-button:hover:not(:disabled) {
+  color: #b42318;
+  background: #fef3f2;
+}
+.badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.teal {
+  background: #e6f4f1;
+  color: #0b5a54;
+}
+.neutral {
+  background: #eef1f4;
+  color: #334155;
+}
+.late {
+  background: #ffedd5;
+  color: #9a3412;
+}
+.empty {
+  padding: 36px 20px;
+  text-align: center;
+  color: #5b6676;
+}
+.empty app-finance-icon {
+  display: flex;
+  margin: 0 auto 12px;
+  width: 26px;
+  height: 26px;
+  color: #0f766e;
+}
+.empty strong {
+  display: block;
+  font-size: 15px;
+  color: #0f172a;
+}
+.empty p {
+  margin: 7px 0 0;
+  font-size: 13px;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

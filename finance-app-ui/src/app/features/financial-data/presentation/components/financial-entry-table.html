@@ -1,0 +1,103 @@
+<div class="table-scroll" [attr.aria-busy]="loading()">
+  <table>
+    <caption class="sr-only">
+      {{
+        kind() === 'expense'
+          ? 'Danh sách chi tiêu'
+          : kind() === 'income'
+            ? 'Danh sách thu nhập'
+            : kind() === 'fund'
+              ? 'Lịch sử xác nhận số dư dự phòng'
+              : 'Danh sách khoản phải thanh toán'
+      }}
+    </caption>
+    <thead>
+      <tr>
+        <th scope="col" class="date-column">
+          {{ kind() === 'bills' ? 'Ngày đến hạn' : kind() === 'fund' ? 'Ngày xác nhận' : 'Ngày' }}
+        </th>
+        <th scope="col">
+          {{ kind() === 'bills' ? 'Tên khoản' : kind() === 'fund' ? 'Ghi chú' : 'Mô tả' }}
+        </th>
+        @if (kind() === 'expense' || kind() === 'bills') {
+          <th scope="col">{{ kind() === 'expense' ? 'Danh mục' : 'Trạng thái' }}</th>
+        }
+        @if (kind() === 'bills') {
+          <th scope="col">Ngày trả đủ</th>
+        }
+        <th scope="col" class="amount">{{ kind() === 'fund' ? 'Số dư' : 'Số tiền' }}</th>
+        <th scope="col" class="actions-column"><span class="sr-only">Thao tác</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      @if (loading()) {
+        <tr>
+          <td
+            [attr.colspan]="kind() === 'bills' ? 6 : kind() === 'expense' ? 5 : 4"
+            class="empty"
+            role="status"
+          >
+            Đang tải dữ liệu…
+          </td>
+        </tr>
+      } @else {
+        @for (row of rows(); track row.id) {
+          <tr>
+            <td class="date-column">{{ date(row.date) }}</td>
+            <td class="description">{{ row.description || 'Không có mô tả' }}</td>
+            @if (kind() === 'expense' || kind() === 'bills') {
+              <td>
+                <span class="badge" [class]="'badge ' + tone(row)">{{ badge(row) }}</span>
+              </td>
+            }
+            @if (row.kind === 'bills') {
+              <td class="paid-date">{{ date(row.fullyPaidAt) }}</td>
+            }
+            <td class="amount">
+              <strong>{{ amount(row.amount) }}</strong>
+            </td>
+            <td class="row-actions">
+              <button
+                class="icon-button"
+                type="button"
+                [attr.aria-label]="'Sửa ' + (row.description || 'bản ghi ngày ' + date(row.date))"
+                title="Sửa bản ghi"
+                [disabled]="busy()"
+                (click)="edit.emit(row)"
+              >
+                <app-finance-icon name="edit" /></button
+              ><button
+                class="icon-button delete-button"
+                type="button"
+                [attr.aria-label]="'Xóa ' + (row.description || 'bản ghi ngày ' + date(row.date))"
+                title="Xóa bản ghi"
+                [disabled]="busy()"
+                (click)="remove.emit(row)"
+              >
+                <app-finance-icon name="trash" />
+              </button>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td
+              [attr.colspan]="kind() === 'bills' ? 6 : kind() === 'expense' ? 5 : 4"
+              class="empty"
+            >
+              <app-finance-icon name="data" /><strong>{{
+                searching() ? 'Không tìm thấy bản ghi phù hợp' : 'Chưa có dữ liệu trong tháng này'
+              }}</strong>
+              <p>
+                {{
+                  searching()
+                    ? 'Thử tìm bằng mô tả hoặc chọn tháng khác.'
+                    : 'Thêm bản ghi đầu tiên bằng form bên dưới.'
+                }}
+              </p>
+            </td>
+          </tr>
+        }
+      }
+    </tbody>
+  </table>
+</div>

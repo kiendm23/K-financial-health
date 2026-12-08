@@ -6,6 +6,9 @@
 /out-tsc
 /bazel-out
 
+#Design UI
+/Design.html
+
 # Node
 /node_modules
 npm-debug.log

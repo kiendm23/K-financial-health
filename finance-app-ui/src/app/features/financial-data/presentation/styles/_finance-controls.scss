@@ -1,0 +1,93 @@
+button,
+input,
+select {
+  font: inherit;
+}
+button {
+  cursor: pointer;
+}
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+.button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid #cbd2da;
+  border-radius: 10px;
+  background: white;
+  color: #0f172a;
+  font-weight: 600;
+  text-decoration: none;
+}
+.button.primary {
+  border-color: #0f766e;
+  background: #0f766e;
+  color: white;
+}
+.button.primary:hover:not(:disabled) {
+  background: #115e59;
+}
+.button:hover:not(:disabled) {
+  border-color: #0f766e;
+}
+input,
+select {
+  width: 100%;
+  min-width: 0;
+  height: 44px;
+  padding: 0 14px;
+  border: 1px solid #dde3e8;
+  border-radius: 12px;
+  background: #f9fafb;
+  color: #0f172a;
+}
+input::placeholder {
+  color: #6b7787;
+}
+select {
+  appearance: none;
+  padding-right: 38px;
+}
+.select-wrap {
+  position: relative;
+}
+.select-wrap app-finance-icon {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  width: 16px;
+  height: 16px;
+  color: #5b6676;
+  pointer-events: none;
+}
+input:focus,
+select:focus {
+  border-color: #0f766e;
+  outline: 3px solid #0f766e20;
+  background: white;
+}
+button:focus-visible,
+a:focus-visible {
+  outline: 3px solid #8bc7bf;
+  outline-offset: 3px;
+}
+.icon-button {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  color: #5b6676;
+  background: transparent;
+}
+.icon-button:hover:not(:disabled) {
+  background: #e6f4f1;
+  color: #0f766e;
+}

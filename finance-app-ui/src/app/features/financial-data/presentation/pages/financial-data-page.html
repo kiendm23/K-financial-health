@@ -1,0 +1,140 @@
+<div class="page">
+  <header class="page-heading">
+    <div>
+      <h1>Dữ liệu tài chính</h1>
+      <p>Ghi lại thu – chi hằng ngày và theo dõi dữ liệu của bạn.</p>
+    </div>
+    <div class="heading-actions">
+      <span title="Chức năng nhập CSV chưa có API"
+        ><button type="button" class="button" disabled>
+          <app-finance-icon name="upload" />Tải lên CSV
+        </button></span
+      ><button type="button" class="button primary" (click)="add()" [disabled]="data.saving()">
+        <app-finance-icon name="plus" />{{ activeTab().add }}
+      </button>
+    </div>
+  </header>
+  <nav class="tabs" aria-label="Loại dữ liệu tài chính">
+    @for (tab of tabs; track tab.kind) {
+      <button
+        type="button"
+        [class.active]="data.kind() === tab.kind"
+        [attr.aria-pressed]="data.kind() === tab.kind"
+        (click)="selectTab(tab.kind)"
+        [disabled]="data.saving()"
+      >
+        {{ tab.label }}
+      </button>
+    }
+  </nav>
+  <div class="draft-notice">
+    <span class="draft-label">Bản nhập thử</span>
+    <p>Dữ liệu chỉ giữ trong trang này và mất khi tải lại hoặc rời trang. Chưa lưu lên máy chủ.</p>
+  </div>
+  <section class="stats" aria-label="Tổng hợp dữ liệu">
+    @for (stat of data.stats(); track stat.label) {
+      <article>
+        <p>{{ stat.label }}</p>
+        <strong>{{ stat.value }}</strong>
+      </article>
+    }
+  </section>
+  <div class="hint">
+    <app-finance-icon name="info" />
+    <p>{{ activeTab().hint }}</p>
+  </div>
+  @if (data.error(); as message) {
+    <div class="error-message" role="alert">
+      <p>{{ message }}</p>
+      @if (data.loading() === false && !data.saving()) {
+        <button
+          type="button"
+          class="icon-button"
+          aria-label="Đóng thông báo lỗi"
+          (click)="data.error.set(null)"
+        >
+          <app-finance-icon name="close" />
+        </button>
+      }
+    </div>
+  }
+  @if (data.notice(); as message) {
+    <div class="success-message" role="status">
+      <p>{{ message }}</p>
+      <button
+        type="button"
+        class="icon-button"
+        aria-label="Đóng thông báo"
+        (click)="data.notice.set(null)"
+      >
+        <app-finance-icon name="close" />
+      </button>
+    </div>
+  }
+  <section class="data-card" [attr.aria-label]="activeTab().label">
+    <div class="filters">
+      <label class="search"
+        ><app-finance-icon name="search" /><input
+          type="search"
+          placeholder="Tìm kiếm"
+          aria-label="Tìm bản ghi theo mô tả hoặc ngày"
+          [value]="data.search()"
+          (input)="data.search.set($any($event.target).value)"
+      /></label>
+      <label class="month-filter"
+        ><span>Tháng</span
+        ><input
+          type="month"
+          aria-label="Tháng dữ liệu"
+          [value]="data.month()"
+          (change)="changeMonth($event)"
+          min="1900-01"
+          max="9999-12"
+      /></label>
+    </div>
+    <app-financial-entry-table
+      [kind]="data.kind()"
+      [rows]="data.rows()"
+      [busy]="data.loading() || data.saving()"
+      [loading]="data.loading()"
+      [searching]="!!data.search().trim()"
+      (edit)="edit($event)"
+      (remove)="requestDelete($event)"
+    />
+  </section>
+  @if (deleting(); as row) {
+    <section class="delete-confirm" role="group" aria-label="Xác nhận xóa bản ghi">
+      <p>
+        Xóa <strong>{{ row.description || 'bản ghi đã chọn' }}</strong> khỏi bản nhập thử?
+      </p>
+      <div>
+        <button
+          class="button"
+          type="button"
+          [disabled]="data.saving()"
+          (click)="deleting.set(null)"
+        >
+          Giữ lại</button
+        ><button
+          id="delete-financial-entry"
+          class="button danger"
+          type="button"
+          [disabled]="data.saving()"
+          (click)="confirmDelete()"
+        >
+          {{ data.saving() ? 'Đang xóa…' : 'Xóa bản ghi' }}
+        </button>
+      </div>
+    </section>
+  }
+  @if (formOpen()) {
+    <app-financial-entry-form
+      [kind]="data.kind()"
+      [entry]="editing()"
+      [title]="formTitle()"
+      [busy]="data.loading() || data.saving()"
+      (submitted)="save($event)"
+      (cancelled)="formOpen.set(false); editing.set(null)"
+    />
+  }
+</div>

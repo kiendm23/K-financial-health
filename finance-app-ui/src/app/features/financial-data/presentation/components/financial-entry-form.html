@@ -1,0 +1,142 @@
+<section class="entry-form" aria-labelledby="entry-form-title">
+  <header>
+    <h2 id="entry-form-title">{{ title() }}</h2>
+    <button
+      type="button"
+      class="icon-button"
+      aria-label="Đóng form"
+      (click)="cancelled.emit()"
+      [disabled]="busy()"
+    >
+      <app-finance-icon name="close" />
+    </button>
+  </header>
+  <form #element [formGroup]="form" (ngSubmit)="submit(element)" novalidate>
+    <fieldset [disabled]="busy()">
+      <div class="form-grid" [class.three-fields]="kind() !== 'expense'">
+        @if (kind() === 'bills') {
+          <div class="field">
+            <label for="finance-description">Tên khoản <span>*</span></label
+            ><input
+              id="finance-description"
+              formControlName="description"
+              placeholder="Tiền điện, học phí…"
+              maxlength="255"
+              [attr.aria-invalid]="!!error('description')"
+              [attr.aria-describedby]="error('description') ? 'finance-description-error' : null"
+            />
+            @if (error('description'); as message) {
+              <small class="field-error" id="finance-description-error">{{ message }}</small>
+            }
+          </div>
+        }
+        <div class="field">
+          <label for="finance-date"
+            >{{
+              kind() === 'bills'
+                ? 'Ngày đến hạn'
+                : kind() === 'fund'
+                  ? 'Ngày xác nhận số dư'
+                  : 'Ngày'
+            }}
+            <span>*</span></label
+          ><input
+            type="date"
+            id="finance-date"
+            formControlName="date"
+            min="1900-01-01"
+            [attr.max]="kind() === 'bills' ? '9999-12-31' : today"
+            [attr.aria-invalid]="!!error('date')"
+            [attr.aria-describedby]="error('date') ? 'finance-date-error' : null"
+          />
+          @if (error('date'); as message) {
+            <small class="field-error" id="finance-date-error">{{ message }}</small>
+          }
+        </div>
+        <div class="field">
+          <label for="finance-amount"
+            >{{ kind() === 'fund' ? 'Số dư (₫)' : 'Số tiền (₫)' }} <span>*</span></label
+          ><input
+            id="finance-amount"
+            formControlName="amount"
+            inputmode="decimal"
+            placeholder="0"
+            autocomplete="off"
+            [attr.aria-invalid]="!!error('amount')"
+            aria-describedby="finance-amount-hint finance-amount-error"
+          /><small id="finance-amount-hint">VD: 1500000 hoặc 1500000,50</small>
+          <small class="field-error" id="finance-amount-error">{{ error('amount') }}</small>
+        </div>
+        @if (kind() === 'expense') {
+          <div class="field">
+            <label for="finance-category">Danh mục</label>
+            <div class="select-wrap">
+              <select id="finance-category" formControlName="category">
+                <option value="essential">Thiết yếu</option>
+                <option value="optional">Không thiết yếu</option>
+                <option value="unknown">Chưa phân loại</option></select
+              ><app-finance-icon name="chevron" />
+            </div>
+          </div>
+        }
+        @if (kind() !== 'bills') {
+          <div class="field">
+            <label for="finance-description">{{
+              kind() === 'fund' ? 'Ghi chú' : 'Mô tả'
+            }}</label><input
+              id="finance-description"
+              formControlName="description"
+              [placeholder]="
+                kind() === 'expense'
+                  ? 'VD: ăn trưa, tiền nhà…'
+                  : kind() === 'income'
+                    ? 'VD: lương, dạy kèm…'
+                    : 'Không bắt buộc'
+              "
+              maxlength="500"
+              [attr.aria-invalid]="!!error('description')"
+              [attr.aria-describedby]="error('description') ? 'finance-description-error' : null"
+            />
+            @if (error('description'); as message) {
+              <small class="field-error" id="finance-description-error">{{ message }}</small>
+            }
+          </div>
+        } @else {
+          <div class="field">
+            <label for="finance-payment">Tình trạng thanh toán</label>
+            <div class="select-wrap">
+              <select id="finance-payment" formControlName="paymentStatus">
+                <option value="UNKNOWN">Chưa rõ</option>
+                <option value="NOT_FULLY_PAID">Chưa trả đủ</option>
+                <option value="FULLY_PAID">Đã trả đủ</option></select
+              ><app-finance-icon name="chevron" />
+            </div>
+          </div>
+          @if (payment() === 'FULLY_PAID') {
+            <div class="field">
+              <label for="finance-paid-at">Ngày trả đủ tiền</label
+              ><input
+                id="finance-paid-at"
+                type="date"
+                formControlName="fullyPaidAt"
+                min="1900-01-01"
+                [max]="today"
+                [attr.aria-invalid]="!!error('fullyPaidAt')"
+                aria-describedby="finance-paid-at-hint"
+              /><small id="finance-paid-at-hint">Để trống nếu không nhớ ngày trả đủ.</small>
+              @if (error('fullyPaidAt'); as message) {
+                <small class="field-error">{{ message }}</small>
+              }
+            </div>
+          }
+        }
+      </div>
+      <div class="form-actions">
+        <button type="button" class="button" (click)="cancelled.emit()">Hủy</button
+        ><button class="button primary" type="submit">
+          {{ busy() ? 'Đang cập nhật…' : 'Lưu' }}
+        </button>
+      </div>
+    </fieldset>
+  </form>
+</section>

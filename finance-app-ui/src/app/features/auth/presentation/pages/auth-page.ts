@@ -71,7 +71,7 @@ export class AuthPage implements OnInit {
     try {
       await this.auth.signIn(this.loginForm.getRawValue());
       this.clearCredentials();
-      await this.redirectAdmin();
+      await this.redirectAfterAuthentication();
     } catch (error: unknown) {
       this.error.set(authErrorMessage(error));
     }
@@ -87,6 +87,7 @@ export class AuthPage implements OnInit {
       // Confirmation and consent are not fields in the current signup DTO.
       await this.auth.signUp({ fullName, phoneNumber, email, password });
       this.clearCredentials();
+      await this.redirectAfterAuthentication();
     } catch (error: unknown) {
       this.error.set(authErrorMessage(error));
       if (error instanceof AuthError) {
@@ -159,12 +160,14 @@ export class AuthPage implements OnInit {
 
   private async restoreAndRedirect(): Promise<void> {
     await this.auth.restoreSession();
-    await this.redirectAdmin();
+    await this.redirectAfterAuthentication();
   }
 
-  private async redirectAdmin(): Promise<void> {
+  private async redirectAfterAuthentication(): Promise<void> {
     if (this.auth.user()?.role === 'ROLE_ADMIN') {
       await this.router.navigate(['/admin/criteria'], { replaceUrl: true });
+    } else if (this.auth.user()) {
+      await this.router.navigate(['/app/financial-data'], { replaceUrl: true });
     }
   }
 

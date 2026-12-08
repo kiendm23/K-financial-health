@@ -1,0 +1,148 @@
+:host {
+  display: block;
+  min-height: 100vh;
+  color: #0f172a;
+  background: #f6f7f9;
+  font-family: 'Be Vietnam Pro', system-ui, sans-serif;
+  font-size: 14px;
+  --finance-primary: #0f766e;
+}
+.sidebar {
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: 10;
+  width: 248px;
+  padding: 24px 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  background: white;
+  border-right: 1px solid #e3e7ec;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 8px;
+  color: inherit;
+  font-size: 17px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.brand-icon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  color: white;
+  background: #0f766e;
+}
+nav {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+nav a,
+nav button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 46px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: #334155;
+  font: inherit;
+  text-decoration: none;
+  text-align: left;
+}
+nav a.active {
+  background: #e6f4f1;
+  color: #0b5a54;
+  font-weight: 600;
+}
+nav button:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+nav small {
+  margin-left: auto;
+  font-size: 10px;
+  color: #5b6676;
+}
+.sidebar-bottom {
+  margin-top: auto;
+}
+.admin-link {
+  display: block;
+  margin: 0 12px 18px;
+  color: #0f766e;
+  font-size: 13px;
+}
+.account {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 12px;
+  background: #f6f7f9;
+}
+.avatar {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #cde7e2;
+  color: #0b5a54;
+  font-weight: 700;
+}
+.account-name {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.account-name strong {
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.account-name span {
+  color: #5b6676;
+  font-size: 12px;
+}
+.logout {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 36px;
+  padding: 0;
+  flex-shrink: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #5b6676;
+  cursor: pointer;
+}
+.logout:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+.logout-error {
+  color: #b42318;
+  line-height: 1.5;
+}
+a:focus-visible,
+button:focus-visible {
+  outline: 3px solid #8bc7bf;
+  outline-offset: 3px;
+}
+main {
+  margin-left: 248px;
+  min-height: 100vh;
+  padding: 32px 40px 48px;
+}
