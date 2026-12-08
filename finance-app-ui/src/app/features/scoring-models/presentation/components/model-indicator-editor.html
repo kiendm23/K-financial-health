@@ -5,7 +5,7 @@
         readOnly()
           ? 'Chi tiết cấu hình đặc trưng'
           : configuration()
-            ? 'Đổi công thức áp dụng'
+            ? 'Cấu hình đặc trưng'
             : 'Thêm đặc trưng vào tiêu chí'
       }}
     </h2>
@@ -34,9 +34,26 @@
           <dt>Đơn vị</dt>
           <dd>{{ item.unit }}</dd>
         </div>
+        <div>
+          <dt>Quy tắc chấm điểm</dt>
+          <dd>
+            @if (selectedRule(); as rule) {
+              {{ rule.code }} · v{{ rule.version }}
+            } @else if (item.scoringRuleId !== null) {
+              Quy tắc #{{ item.scoringRuleId }}
+            } @else {
+              Chưa chọn
+            }
+          </dd>
+        </div>
       </dl>
       <label>Biểu thức</label>
       <pre class="expression">{{ item.formulaExpression }}</pre>
+      @if (selectedRule(); as rule) {
+        <div class="rule-preview-spacing">
+          <app-model-rule-preview [rule]="rule" [unit]="item.unit" />
+        </div>
+      }
     }
   } @else if (!configuration() && !indicators().length) {
     <p class="muted">Không còn đặc trưng để thêm vào tiêu chí này.</p>
@@ -110,10 +127,75 @@
               }
             </div>
           }
+          <div class="field full-width">
+            <div class="rule-label-row">
+              <label for="model-scoring-rule">Quy tắc chấm điểm · phiên bản</label>
+              <button
+                class="text-button"
+                type="button"
+                (click)="retryRules.emit()"
+                [disabled]="rulesLoading()"
+              >
+                Làm mới
+              </button>
+            </div>
+            <div class="rule-picker">
+              <fieldset
+                class="rule-options"
+                [disabled]="rulesLoading() || !!rulesError() || !indicator()"
+              >
+                <div class="select-wrap">
+                  <select
+                    id="model-scoring-rule"
+                    formControlName="scoringRuleId"
+                    [attr.aria-invalid]="form.controls.scoringRuleId.touched && !validRule()"
+                  >
+                    <option [ngValue]="null">Chưa chọn quy tắc</option>
+                    @if (currentRuleOutsideChoices() && configuration(); as current) {
+                      <option [ngValue]="current.scoringRuleId" disabled>
+                        Quy tắc #{{ current.scoringRuleId }} (liên kết hiện tại)
+                      </option>
+                    }
+                    @for (rule of compatibleRules(); track rule.id) {
+                      <option [ngValue]="rule.id">{{ rule.code }} · v{{ rule.version }}</option>
+                    }
+                  </select>
+                </div>
+              </fieldset>
+              @if (scoringRuleId() !== null) {
+                <button class="secondary-button" type="button" (click)="clearRule()">
+                  Bỏ chọn
+                </button>
+              }
+            </div>
+            @if (rulesLoading()) {
+              <p class="metadata" role="status">Đang tải quy tắc chấm điểm…</p>
+            }
+            @if (rulesError(); as error) {
+              <div class="rule-load-error" role="alert">
+                <p>{{ error }}</p>
+                <button class="secondary-button" type="button" (click)="retryRules.emit()">
+                  Tải lại quy tắc
+                </button>
+              </div>
+            } @else if (!rulesLoading() && indicator() && !compatibleRules().length) {
+              <p class="metadata">
+                Chưa có quy tắc nội suy phù hợp. Bạn có thể lưu bản nháp khi chưa chọn rule.
+              </p>
+            }
+            @if (form.controls.scoringRuleId.touched && !validRule()) {
+              <p class="field-error">Hãy chọn một phiên bản quy tắc phù hợp hoặc bỏ chọn.</p>
+            }
+          </div>
+          @if (selectedRule(); as rule) {
+            <div class="field full-width">
+              <app-model-rule-preview [rule]="rule" [unit]="indicator()?.unit ?? null" />
+            </div>
+          }
         </div>
         <div class="form-actions">
-          <button class="primary-button" type="submit">
-            {{ busy() ? 'Đang lưu…' : configuration() ? 'Lưu công thức' : 'Thêm vào tiêu chí' }}
+          <button class="primary-button" type="submit" [disabled]="!changed()">
+            {{ busy() ? 'Đang lưu…' : configuration() ? 'Lưu cấu hình' : 'Thêm vào tiêu chí' }}
           </button>
           <button class="secondary-button" type="button" (click)="cancel.emit()">Hủy</button>
         </div>

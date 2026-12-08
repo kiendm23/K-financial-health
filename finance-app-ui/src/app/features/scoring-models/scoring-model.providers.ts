@@ -1,4 +1,5 @@
 import { inject, makeEnvironmentProviders } from '@angular/core';
+import { provideScoringRules } from '../scoring-rules/scoring-rule.providers';
 import { ListCriteriaUseCase } from '../scoring-configuration/application/use-cases/list-criteria.use-case';
 import { ListIndicatorsUseCase } from '../scoring-configuration/application/use-cases/list-indicators.use-case';
 import { ListFormulasUseCase } from '../scoring-configuration/application/use-cases/list-formulas.use-case';
@@ -14,6 +15,7 @@ import { HttpScoringModelRepository } from './infrastructure/repositories/http-s
 
 export function provideScoringModels() {
   return makeEnvironmentProviders([
+    provideScoringRules(),
     { provide: ScoringModelRepository, useClass: HttpScoringModelRepository },
     {
       provide: ScoringModelUseCases,

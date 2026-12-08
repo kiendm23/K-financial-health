@@ -118,3 +118,29 @@ textarea:focus {
 :host-context(.versions-grid) .form-grid {
   grid-template-columns: minmax(0, 1fr);
 }
+.rule-picker {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.rule-label-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+.rule-options {
+  flex: 1;
+  min-width: 0;
+}
+.rule-load-error {
+  margin-top: 10px;
+  color: #9b231b;
+  font-size: 14px;
+}
+.rule-load-error button {
+  margin-top: 10px;
+}
+.rule-preview-spacing {
+  margin-top: 20px;
+}

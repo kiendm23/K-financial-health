@@ -1,0 +1,38 @@
+<section aria-labelledby="validated-configuration-title">
+  <header>
+    <h3 id="validated-configuration-title">Cấu hình đã kiểm tra</h3>
+    <p>
+      {{ configuration().versionCode }} · {{ configuration().name }}
+      <span class="badge">{{ statusLabel(configuration().status) }}</span>
+    </p>
+    @if (configuration().description) {
+      <p class="description">{{ configuration().description }}</p>
+    }
+  </header>
+  @for (criterion of configuration().criteria; track criterion.modelCriterionId) {
+    <details class="criterion-node">
+      <summary>
+        <strong>{{ criterion.code }} · {{ criterion.name }}</strong>
+        <span>Trọng số AHP: {{ criterion.weight }}</span>
+      </summary>
+      <div class="node-content">
+        <h4>Quy tắc tạo điểm tiêu chí</h4>
+        <app-model-rule-preview [rule]="criterion.scoringRule" />
+        <h4>Đặc trưng</h4>
+        @for (indicator of criterion.indicators; track indicator.modelIndicatorId) {
+          <details class="indicator-node">
+            <summary>
+              {{ indicator.code }} · {{ indicator.name }} <span>{{ indicator.unit }}</span>
+            </summary>
+            <div class="indicator-content">
+              @if (indicator.description) {
+                <p class="description">{{ indicator.description }}</p>
+              }
+              <app-model-rule-preview [rule]="indicator.scoringRule" [unit]="indicator.unit" />
+            </div>
+          </details>
+        }
+      </div>
+    </details>
+  }
+</section>

@@ -1,0 +1,39 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+.configuration {
+  padding: 0 16px 16px;
+}
+.rule-preview {
+  border: 1px solid #d1d5db;
+  border-radius: 10px;
+  overflow: hidden;
+  background: white;
+}
+.rule-heading {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 14px 16px;
+  color: #111827;
+}
+h3 {
+  margin: 0;
+  font-size: 16px;
+  overflow-wrap: anywhere;
+}
+.rule-heading span {
+  font-size: 14px;
+  color: #52647d;
+}
+.rule-description {
+  margin: 0;
+  padding: 0 16px 14px;
+  font-size: 14px;
+  color: #52647d;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

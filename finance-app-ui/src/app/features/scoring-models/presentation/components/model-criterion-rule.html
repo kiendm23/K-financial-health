@@ -1,0 +1,72 @@
+<section aria-labelledby="criterion-rule-title">
+  <header>
+    <h2 id="criterion-rule-title">Quy tắc tạo điểm tiêu chí</h2>
+    <button
+      class="text-button"
+      type="button"
+      (click)="reload.emit()"
+      [disabled]="busy() || loading()"
+    >
+      Làm mới quy tắc
+    </button>
+  </header>
+  @if (error(); as message) {
+    <p class="error" role="alert">{{ message }}</p>
+  }
+  @if (readOnly()) {
+    <p class="current-label">
+      @if (selected(); as rule) {
+        {{ rule.code }} · v{{ rule.version }}
+      } @else if (criterion().scoringRuleId !== null) {
+        Quy tắc #{{ criterion().scoringRuleId }}
+      } @else {
+        Chưa chọn quy tắc
+      }
+    </p>
+  } @else {
+    <div class="selection">
+      <fieldset [disabled]="busy() || loading() || !!error()">
+        <label for="criterion-scoring-rule">Quy tắc · phiên bản</label>
+        <select id="criterion-scoring-rule" [formControl]="control">
+          <option [ngValue]="null">Chưa chọn quy tắc</option>
+          @if (missingCurrent()) {
+            <option [ngValue]="criterion().scoringRuleId" disabled>
+              Quy tắc #{{ criterion().scoringRuleId }} (liên kết hiện tại)
+            </option>
+          }
+          @for (rule of choices(); track rule.id) {
+            <option [ngValue]="rule.id">{{ rule.code }} · v{{ rule.version }}</option>
+          }
+        </select>
+      </fieldset>
+      <button
+        class="secondary-button"
+        type="button"
+        (click)="clear()"
+        [disabled]="busy() || control.value === null"
+      >
+        Bỏ chọn
+      </button>
+      <button
+        class="primary-button"
+        type="button"
+        (click)="submit()"
+        [disabled]="busy() || !changed() || !valid()"
+      >
+        Lưu quy tắc
+      </button>
+    </div>
+    @if (!loading() && !error() && !choices().length) {
+      <p class="hint">
+        Chưa có rule đúng hợp đồng tiêu chí. Bạn có thể tạo rule tại mục Quy tắc chấm điểm hoặc giữ
+        bản nháp chưa chọn rule.
+      </p>
+    }
+  }
+  @if (loading()) {
+    <p class="hint" role="status">Đang tải quy tắc…</p>
+  }
+  @if (selected(); as rule) {
+    <div class="preview"><app-model-rule-preview [rule]="rule" /></div>
+  }
+</section>

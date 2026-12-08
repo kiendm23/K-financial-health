@@ -2,14 +2,19 @@
   <div>
     <a class="eyebrow" routerLink="/admin/model-versions">Phiên bản mô hình</a>
     <h1>
-      {{
-        data.version() && data.version()?.status !== 'DRAFT'
-          ? 'Cấu hình phiên bản'
-          : 'Cấu hình phiên bản nháp'
-      }}
+      {{ data.version()?.status === 'DRAFT' ? 'Cấu hình phiên bản nháp' : 'Cấu hình phiên bản' }}
     </h1>
   </div>
   <div class="actions">
+    <button
+      class="primary-button"
+      type="button"
+      (click)="validate()"
+      title="Kiểm tra cấu hình đã lưu trên máy chủ"
+      [disabled]="data.busy() || data.validating() || invalidId() || data.forbidden()"
+    >
+      {{ data.validating() ? 'Đang kiểm tra…' : 'Kiểm tra cấu hình' }}
+    </button>
     <button
       class="secondary-button"
       type="button"
@@ -21,6 +26,23 @@
     <a class="secondary-button" routerLink="/admin/model-versions">Danh sách phiên bản</a>
   </div>
 </header>
+
+@if (!invalidId() && (data.validating() || data.validationError() || data.validation())) {
+  <app-model-validation-panel
+    [report]="data.validation()"
+    [loading]="data.validating()"
+    [error]="data.validationError()?.message ?? null"
+    [disabled]="data.busy() || data.validating() || data.forbidden()"
+    [editable]="data.editable() && !data.forbidden()"
+    [navigable]="!!data.version()"
+    [criteria]="data.criteria()"
+    (retry)="validate()"
+    (locate)="locateValidationIssue($event)"
+  />
+}
+@if (validationNavigationError(); as message) {
+  <p class="error-box" role="alert">{{ message }}</p>
+}
 
 @if (invalidId()) {
   <div class="error-box" role="alert">
@@ -85,6 +107,19 @@
   @if (data.saveError(); as error) {
     <div class="error-box" role="alert">{{ error.message }}</div>
   }
+  @if (data.ruleCatalogError() && !data.selectedCriterion()) {
+    <div class="error-box" role="alert">
+      <p>{{ data.ruleCatalogError()?.message }}</p>
+      <button
+        class="secondary-button"
+        type="button"
+        (click)="data.retryRules()"
+        [disabled]="data.saving() || data.ruleCatalogLoading()"
+      >
+        Tải lại quy tắc chấm điểm
+      </button>
+    </div>
+  }
   @if (data.listError(); as error) {
     <div class="error-box" role="alert">
       <p>{{ error.message }}</p>
@@ -122,7 +157,11 @@
     </div>
   }
   <div class="configuration-grid">
-    <section class="surface criteria-panel" aria-labelledby="model-criteria-title">
+    <section
+      id="model-criteria-panel"
+      class="surface criteria-panel"
+      aria-labelledby="model-criteria-title"
+    >
       <header class="section-heading">
         <h2 id="model-criteria-title">Tiêu chí trong phiên bản</h2>
         @if (data.editable() && !data.forbidden()) {
@@ -182,6 +221,15 @@
               >{{ criterion.criterionCode }} · {{ criterion.criterionName }}</span
             >
             <span class="muted">Trọng số: {{ criterion.weight ?? 'Chưa chốt' }}</span>
+            <span class="muted">
+              @if (criterion.scoringRuleId === null) {
+                Quy tắc: Chưa chọn
+              } @else if (data.ruleById(criterion.scoringRuleId); as rule) {
+                {{ rule.code }} · v{{ rule.version }}
+              } @else {
+                Quy tắc #{{ criterion.scoringRuleId }}
+              }
+            </span>
             @if (data.counts()[criterion.id] !== undefined) {
               <span class="muted">{{ data.counts()[criterion.id] }} đặc trưng đã cấu hình</span>
             }
@@ -223,7 +271,7 @@
         </header>
         <div class="weight-editor">
           <div class="weight-field">
-            <label for="criterion-weight">Trọng số tiêu chí (0–1)</label>
+            <label for="criterion-weight">Trọng số AHP của tiêu chí (0–1)</label>
             <input
               id="criterion-weight"
               inputmode="decimal"
@@ -251,8 +299,18 @@
             </button>
           }
         </div>
+        <app-model-criterion-rule
+          [criterion]="criterion"
+          [rules]="data.ruleCatalog()"
+          [loading]="data.ruleCatalogLoading()"
+          [error]="data.ruleCatalogError()?.message ?? null"
+          [busy]="data.busy()"
+          [readOnly]="!data.editable() || data.forbidden()"
+          (save)="data.saveCriterionRule($event)"
+          (reload)="data.retryRules()"
+        />
         <header class="section-heading indicator-heading">
-          <h2>Đặc trưng &amp; công thức</h2>
+          <h2>Đặc trưng, công thức &amp; quy tắc</h2>
           @if (data.editable() && !data.forbidden()) {
             <button
               class="primary-button"
@@ -270,13 +328,14 @@
               <tr>
                 <th scope="col">Đặc trưng</th>
                 <th scope="col">Công thức áp dụng</th>
+                <th scope="col">Quy tắc chấm điểm</th>
                 <th scope="col" class="action-column">Thao tác</th>
               </tr>
             </thead>
             <tbody>
               @if (data.selectionLoading()) {
                 <tr>
-                  <td colspan="3" class="empty-state" role="status">
+                  <td colspan="4" class="empty-state" role="status">
                     Đang tải cấu hình đặc trưng…
                   </td>
                 </tr>
@@ -307,6 +366,20 @@
                       >
                     </td>
                     <td>
+                      @if (item.scoringRuleId === null) {
+                        <span class="muted">Chưa chọn</span>
+                      } @else if (data.ruleById(item.scoringRuleId); as rule) {
+                        <strong>{{ rule.code }}</strong><span class="muted block"
+                          >Phiên bản {{ rule.version }}</span
+                        >
+                      } @else {
+                        <span>Quy tắc #{{ item.scoringRuleId }}</span>
+                        @if (data.ruleCatalogLoading()) {
+                          <span class="muted block">Đang tải…</span>
+                        }
+                      }
+                    </td>
+                    <td>
                       <div class="row-actions">
                         <button
                           class="small-button"
@@ -314,7 +387,7 @@
                           (click)="$event.stopPropagation(); showLink(item)"
                           [disabled]="data.busy()"
                         >
-                          {{ data.editable() && !data.forbidden() ? 'Đổi' : 'Xem' }}
+                          {{ data.editable() && !data.forbidden() ? 'Sửa' : 'Xem' }}
                         </button>
                         @if (data.editable() && !data.forbidden()) {
                           <button
@@ -331,7 +404,7 @@
                   </tr>
                 } @empty {
                   <tr>
-                    <td colspan="3" class="empty-state">
+                    <td colspan="4" class="empty-state">
                       Chưa cấu hình đặc trưng cho tiêu chí này.
                     </td>
                   </tr>
@@ -377,10 +450,14 @@
               [configuration]="selectedLink()"
               [indicators]="data.availableIndicators()"
               [formulas]="data.formulaCatalog()"
+              [rules]="data.ruleCatalog()"
+              [rulesLoading]="data.ruleCatalogLoading()"
+              [rulesError]="data.ruleCatalogError()?.message ?? null"
               [readOnly]="!data.editable() || data.forbidden()"
               [busy]="data.saving()"
               [unavailable]="editorUnavailable()"
               (save)="saveLink($event)"
+              (retryRules)="data.retryRules()"
               (cancel)="editor.set(null); selectedLink.set(null); data.clearFeedback()"
             />
           </div>

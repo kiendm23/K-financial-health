@@ -4,20 +4,36 @@ import { firstValueFrom } from 'rxjs';
 import { API_BASE_URL } from '../../../../core/config/api.config';
 import {
   ModelCriterion,
+  ModelCriterionUpdate,
   ModelIndicator,
   ModelIndicatorInput,
+  ModelIndicatorUpdate,
   ModelVersion,
   ModelVersionInput,
   ModelVersionStatus,
 } from '../../domain/models/scoring-model';
 import { ScoringModelRepository } from '../../domain/repositories/scoring-model.repository';
 import { toScoringModelError } from '../http/scoring-model-http-error';
+import { readModelValidation } from '../http/model-validation-http.mapper';
 
 @Injectable()
 export class HttpScoringModelRepository extends ScoringModelRepository {
   private readonly http = inject(HttpClient);
   private readonly url = inject(API_BASE_URL) + '/scoring-model-versions';
   private readonly options = { timeout: 10_000 };
+  override async validateVersion(id: number) {
+    try {
+      const text = await firstValueFrom(
+        this.http.get(this.url + '/' + encodeURIComponent(id) + '/validation', {
+          ...this.options,
+          responseType: 'text',
+        }),
+      );
+      return readModelValidation(text, id);
+    } catch (error: unknown) {
+      throw toScoringModelError(error);
+    }
+  }
 
   private async request<T>(operation: Promise<T>): Promise<T> {
     try {
@@ -26,19 +42,19 @@ export class HttpScoringModelRepository extends ScoringModelRepository {
       throw toScoringModelError(error);
     }
   }
-  private criteriaUrl(versionId: number, id?: number): string {
+  private modelCriteriaUrl(versionId: number, id?: number): string {
     return (
       this.url +
       '/' +
       encodeURIComponent(versionId) +
-      '/criteria' +
+      '/model-criteria' +
       (id === undefined ? '' : '/' + encodeURIComponent(id))
     );
   }
-  private indicatorsUrl(versionId: number, criterionId: number, id?: number): string {
+  private modelIndicatorsUrl(versionId: number, modelCriterionId: number, id?: number): string {
     return (
-      this.criteriaUrl(versionId, criterionId) +
-      '/indicators' +
+      this.modelCriteriaUrl(versionId, modelCriterionId) +
+      '/model-indicators' +
       (id === undefined ? '' : '/' + encodeURIComponent(id))
     );
   }
@@ -82,38 +98,42 @@ export class HttpScoringModelRepository extends ScoringModelRepository {
   override listCriteria(versionId: number) {
     return this.request(
       firstValueFrom(
-        this.http.get<readonly ModelCriterion[]>(this.criteriaUrl(versionId), this.options),
+        this.http.get<readonly ModelCriterion[]>(this.modelCriteriaUrl(versionId), this.options),
       ),
     );
   }
-  override addCriterion(versionId: number, criterionId: number) {
+  override addCriterion(versionId: number, criterionId: number, scoringRuleId: number | null) {
     return this.request(
       firstValueFrom(
         this.http.post<ModelCriterion>(
-          this.criteriaUrl(versionId),
-          { criterionId, weight: null },
+          this.modelCriteriaUrl(versionId),
+          { criterionId, weight: null, scoringRuleId },
           this.options,
         ),
       ),
     );
   }
-  override updateWeight(versionId: number, id: number, weight: number | null) {
+  override updateCriterion(versionId: number, id: number, input: ModelCriterionUpdate) {
+    const body = {
+      ...(input.weight !== undefined ? { weight: input.weight } : {}),
+      ...(input.scoringRuleId !== undefined ? { scoringRuleId: input.scoringRuleId } : {}),
+    };
     return this.request(
       firstValueFrom(
-        this.http.patch<ModelCriterion>(this.criteriaUrl(versionId, id), { weight }, this.options),
+        this.http.patch<ModelCriterion>(this.modelCriteriaUrl(versionId, id), body, this.options),
       ),
     );
   }
   override removeCriterion(versionId: number, id: number) {
     return this.request(
-      firstValueFrom(this.http.delete<void>(this.criteriaUrl(versionId, id), this.options)),
+      firstValueFrom(this.http.delete<void>(this.modelCriteriaUrl(versionId, id), this.options)),
     );
   }
   override listIndicators(versionId: number, criterionId: number) {
     return this.request(
       firstValueFrom(
         this.http.get<readonly ModelIndicator[]>(
-          this.indicatorsUrl(versionId, criterionId),
+          this.modelIndicatorsUrl(versionId, criterionId),
           this.options,
         ),
       ),
@@ -123,10 +143,11 @@ export class HttpScoringModelRepository extends ScoringModelRepository {
     return this.request(
       firstValueFrom(
         this.http.post<ModelIndicator>(
-          this.indicatorsUrl(versionId, criterionId),
+          this.modelIndicatorsUrl(versionId, criterionId),
           {
             indicatorId: input.indicatorId,
             formulaId: input.formulaId,
+            scoringRuleId: input.scoringRuleId,
             formulaParameters: null,
           },
           this.options,
@@ -134,13 +155,22 @@ export class HttpScoringModelRepository extends ScoringModelRepository {
       ),
     );
   }
-  override changeFormula(versionId: number, criterionId: number, id: number, formulaId: number) {
-    // Omit formulaParameters to preserve the existing configuration.
+  override updateIndicator(
+    versionId: number,
+    criterionId: number,
+    id: number,
+    input: ModelIndicatorUpdate,
+  ) {
+    // Send only changed fields. An explicit null removes the rule; omission preserves it.
+    const body = {
+      ...(input.formulaId !== undefined ? { formulaId: input.formulaId } : {}),
+      ...(input.scoringRuleId !== undefined ? { scoringRuleId: input.scoringRuleId } : {}),
+    };
     return this.request(
       firstValueFrom(
         this.http.patch<ModelIndicator>(
-          this.indicatorsUrl(versionId, criterionId, id),
-          { formulaId },
+          this.modelIndicatorsUrl(versionId, criterionId, id),
+          body,
           this.options,
         ),
       ),
@@ -149,7 +179,7 @@ export class HttpScoringModelRepository extends ScoringModelRepository {
   override removeIndicator(versionId: number, criterionId: number, id: number) {
     return this.request(
       firstValueFrom(
-        this.http.delete<void>(this.indicatorsUrl(versionId, criterionId, id), this.options),
+        this.http.delete<void>(this.modelIndicatorsUrl(versionId, criterionId, id), this.options),
       ),
     );
   }

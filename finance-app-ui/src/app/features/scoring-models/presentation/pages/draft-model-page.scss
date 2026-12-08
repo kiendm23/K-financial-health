@@ -82,6 +82,7 @@
   overflow-wrap: anywhere;
 }
 .criterion-option .muted {
+  overflow-wrap: anywhere;
   display: block;
   margin-top: 4px;
 }
@@ -158,7 +159,7 @@
   table-layout: fixed;
 }
 .configuration-panel th:first-child {
-  width: 40%;
+  width: 28%;
 }
 .configuration-panel .action-column {
   width: 140px;

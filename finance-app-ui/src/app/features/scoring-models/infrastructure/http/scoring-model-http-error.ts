@@ -18,6 +18,8 @@ const messages: Readonly<Record<string, string>> = {
   CRITERION_NOT_FOUND: 'Tiêu chí không còn tồn tại. Vui lòng làm mới.',
   INDICATOR_NOT_FOUND: 'Đặc trưng không còn thuộc tiêu chí này. Vui lòng làm mới.',
   FORMULA_NOT_FOUND: 'Công thức không còn tồn tại. Vui lòng chọn lại.',
+  SCORING_RULE_NOT_FOUND:
+    'Quy tắc chấm điểm không còn tồn tại. Hãy tải lại danh sách quy tắc rồi chọn lại hoặc gỡ rule hiện tại.',
   RESOURCE_CONFLICT: 'Dữ liệu đang có liên kết hoặc đã thay đổi. Vui lòng làm mới.',
 };
 
@@ -27,7 +29,14 @@ export function toScoringModelError(error: unknown): ScoringModelError {
     return new ScoringModelError('NETWORK_ERROR', 'Máy chủ phản hồi quá chậm. Vui lòng thử lại.');
   if (!(error instanceof HttpErrorResponse))
     return new ScoringModelError('UNKNOWN_ERROR', 'Đã có lỗi xảy ra. Vui lòng thử lại.');
-  const body: unknown = error.error;
+  let body: unknown = error.error;
+  if (typeof body === 'string') {
+    try {
+      body = JSON.parse(body) as unknown;
+    } catch {
+      body = null;
+    }
+  }
   const api =
     typeof body === 'object' && body !== null
       ? (body as { code?: unknown; message?: unknown })

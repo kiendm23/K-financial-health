@@ -1,0 +1,91 @@
+<section
+  class="validation-panel"
+  aria-labelledby="model-validation-title"
+  [attr.aria-busy]="loading()"
+>
+  <header>
+    <h2 id="model-validation-title">Kiểm tra cấu hình đã lưu</h2>
+    @if (report(); as result) {
+      <span class="result-badge" [class.is-valid]="result.valid">{{
+        result.valid ? 'Hợp lệ' : 'Chưa hợp lệ'
+      }}</span>
+    }
+  </header>
+  @if (loading()) {
+    <p class="loading" role="status">Đang kiểm tra cấu hình đã lưu…</p>
+  } @else if (error(); as message) {
+    <div class="request-error" role="alert">
+      <p>{{ message }}</p>
+      <button type="button" [disabled]="disabled()" (click)="retry.emit()">Thử lại</button>
+    </div>
+  } @else if (report(); as result) {
+    <div class="result-summary" role="status">
+      <p>
+        Tổng trọng số AHP: <strong>{{ result.totalWeight }}</strong>
+      </p>
+      @if (result.valid) {
+        <p>Cấu hình đáp ứng các điều kiện kiểm tra hiện tại.</p>
+      } @else {
+        <p>
+          <strong>{{ result.errors.length }}</strong> lỗi cần xử lý.
+        </p>
+      }
+    </div>
+    @if (!result.valid) {
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Vị trí</th>
+              <th scope="col">Nội dung</th>
+              <th scope="col">Yêu cầu / Thực tế</th>
+              <th scope="col">Thao tác</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of rows(); track $index) {
+              <tr>
+                <td>
+                  <strong>{{ row.issue.criterionCode || 'Phiên bản' }}</strong>
+                  @if (row.issue.indicatorCode) {
+                    <span class="block">{{ row.issue.indicatorCode }}</span>
+                  }
+                </td>
+                <td>
+                  <p>{{ row.issue.message }}</p>
+                  <details>
+                    <summary>Chi tiết lỗi</summary>
+                    <dl>
+                      <dt>Trường</dt>
+                      <dd>{{ row.issue.field }}</dd>
+                      <dt>Mã lỗi</dt>
+                      <dd>{{ row.issue.code }}</dd>
+                      <dt>Đường dẫn</dt>
+                      <dd>{{ row.issue.path }}</dd>
+                    </dl>
+                  </details>
+                </td>
+                <td>
+                  <span class="value-label">Yêu cầu</span>
+                  <pre>{{ value(row.issue.expectedValue) }}</pre>
+                  <span class="value-label">Thực tế</span>
+                  <pre>{{ value(row.issue.actualValue) }}</pre>
+                </td>
+                <td>
+                  @if (row.canLocate) {
+                    <button type="button" [disabled]="disabled()" (click)="locate.emit(row.issue)">
+                      {{ row.label }}
+                    </button>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+    @if (result.configuration; as tree) {
+      <app-model-configuration-preview [configuration]="tree" />
+    }
+  }
+</section>

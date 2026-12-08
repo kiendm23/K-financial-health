@@ -33,6 +33,10 @@ export interface ModelCriterion {
   readonly weight: number | null;
   readonly scoringRuleId: number | null;
 }
+export interface ModelCriterionUpdate {
+  readonly weight?: number | null;
+  readonly scoringRuleId?: number | null;
+}
 
 export interface ModelIndicator {
   readonly id: number;
@@ -57,4 +61,10 @@ export interface ModelIndicator {
 export interface ModelIndicatorInput {
   readonly indicatorId: number;
   readonly formulaId: number;
+  readonly scoringRuleId: number | null;
+}
+
+export interface ModelIndicatorUpdate {
+  readonly formulaId?: number;
+  readonly scoringRuleId?: number | null;
 }

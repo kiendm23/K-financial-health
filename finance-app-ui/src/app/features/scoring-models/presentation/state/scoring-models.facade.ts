@@ -5,8 +5,13 @@ import { ListFormulasUseCase } from '../../../scoring-configuration/application/
 import { Criterion } from '../../../scoring-configuration/domain/models/criterion';
 import { Formula } from '../../../scoring-configuration/domain/models/formula';
 import { Indicator } from '../../../scoring-configuration/domain/models/indicator';
+import { ScoringRuleUseCases } from '../../../scoring-rules/application/scoring-rule.use-cases';
+import { ScoringRule } from '../../../scoring-rules/domain/models/scoring-rule';
+import { isScoringRuleCompatible } from '../../domain/policies/scoring-rule-compatibility';
+import { isCriterionRuleCompatible } from '../../domain/policies/criterion-rule-compatibility';
 import { ScoringModelUseCases } from '../../application/scoring-model.use-cases';
 import { ScoringModelError } from '../../domain/errors/scoring-model-error';
+import { ModelValidationReport } from '../../domain/models/model-validation';
 import {
   ModelCriterion,
   ModelIndicator,
@@ -22,6 +27,12 @@ export class ScoringModelsFacade implements OnDestroy {
   private readonly listCriteria = inject(ListCriteriaUseCase);
   private readonly listIndicators = inject(ListIndicatorsUseCase);
   private readonly listFormulas = inject(ListFormulasUseCase);
+  private readonly scoringRules = inject(ScoringRuleUseCases);
+  private ruleRevision = 0;
+  private validationRevision = 0;
+  private readonly validationState = signal<ModelValidationReport | null>(null);
+  private readonly validationBusy = signal(false);
+  private readonly validationFailure = signal<ScoringModelError | null>(null);
   private listRevision = 0;
   private context = 0;
   private selectionRevision = 0;
@@ -33,6 +44,9 @@ export class ScoringModelsFacade implements OnDestroy {
   private readonly criterionCatalogState = signal<readonly Criterion[]>([]);
   private readonly indicatorCatalogState = signal<readonly Indicator[]>([]);
   private readonly formulaCatalogState = signal<readonly Formula[]>([]);
+  private readonly ruleCatalogState = signal<readonly ScoringRule[]>([]);
+  private readonly ruleCatalogBusy = signal(false);
+  private readonly ruleCatalogFailure = signal<ScoringModelError | null>(null);
   private readonly selectedId = signal<number | null>(null);
   private readonly countsState = signal<Readonly<Record<number, number>>>({});
   private readonly listBusy = signal(false);
@@ -56,6 +70,9 @@ export class ScoringModelsFacade implements OnDestroy {
   readonly criterionCatalog = this.criterionCatalogState.asReadonly();
   readonly indicatorCatalog = this.indicatorCatalogState.asReadonly();
   readonly formulaCatalog = this.formulaCatalogState.asReadonly();
+  readonly ruleCatalog = this.ruleCatalogState.asReadonly();
+  readonly ruleCatalogLoading = this.ruleCatalogBusy.asReadonly();
+  readonly ruleCatalogError = this.ruleCatalogFailure.asReadonly();
   readonly counts = this.countsState.asReadonly();
   readonly listLoading = this.listBusy.asReadonly();
   readonly loading = this.versionBusy.asReadonly();
@@ -69,6 +86,9 @@ export class ScoringModelsFacade implements OnDestroy {
   readonly indicatorCatalogError = this.indicatorCatalogFailure.asReadonly();
   readonly saveError = this.saveFailure.asReadonly();
   readonly notice = this.noticeState.asReadonly();
+  readonly validation = this.validationState.asReadonly();
+  readonly validating = this.validationBusy.asReadonly();
+  readonly validationError = this.validationFailure.asReadonly();
   readonly selectedCriterion = computed(
     () => this.criteria().find((c) => c.id === this.selectedId()) ?? null,
   );
@@ -95,8 +115,10 @@ export class ScoringModelsFacade implements OnDestroy {
       this.loadError(),
       this.selectionError(),
       this.catalogError(),
+      this.ruleCatalogError(),
       this.indicatorCatalogError(),
       this.saveError(),
+      this.validationError(),
     ];
   }
   private failure(error: unknown): ScoringModelError {
@@ -111,6 +133,8 @@ export class ScoringModelsFacade implements OnDestroy {
     ++this.context;
     ++this.listRevision;
     ++this.selectionRevision;
+    ++this.ruleRevision;
+    ++this.validationRevision;
   }
   clearFeedback(): void {
     this.saveFailure.set(null);
@@ -146,6 +170,7 @@ export class ScoringModelsFacade implements OnDestroy {
     }
   }
   async openVersion(id: number): Promise<void> {
+    this.invalidateValidation();
     const context = ++this.context;
     ++this.selectionRevision;
     this.versionState.set(null);
@@ -156,6 +181,7 @@ export class ScoringModelsFacade implements OnDestroy {
     this.indicatorCatalogState.set([]);
     this.criterionCatalogState.set([]);
     this.formulaCatalogState.set([]);
+    this.ruleCatalogState.set([]);
     this.versionFailure.set(null);
     this.selectionFailure.set(null);
     this.indicatorCatalogFailure.set(null);
@@ -182,7 +208,63 @@ export class ScoringModelsFacade implements OnDestroy {
         if (!this.destroyed && context === this.context) this.versionBusy.set(false);
       }
     };
-    await Promise.all([core(), this.loadCatalogs(context)]);
+    await Promise.all([core(), this.loadCatalogs(context), this.loadRuleCatalog(context)]);
+  }
+  invalidateValidation(): void {
+    ++this.validationRevision;
+    this.validationState.set(null);
+    this.validationFailure.set(null);
+    this.validationBusy.set(false);
+  }
+  async validate(versionId = this.version()?.id): Promise<void> {
+    if (
+      this.destroyed ||
+      versionId === undefined ||
+      !Number.isSafeInteger(versionId) ||
+      versionId <= 0 ||
+      this.busy() ||
+      this.validating() ||
+      this.forbidden()
+    )
+      return;
+    const context = this.context,
+      revision = ++this.validationRevision;
+    this.validationBusy.set(true);
+    this.validationState.set(null);
+    this.validationFailure.set(null);
+    try {
+      const result = await this.useCases.validateVersion(versionId);
+      if (!this.destroyed && context === this.context && revision === this.validationRevision)
+        this.validationState.set(result);
+    } catch (error: unknown) {
+      if (!this.destroyed && context === this.context && revision === this.validationRevision)
+        this.validationFailure.set(this.failure(error));
+    } finally {
+      if (!this.destroyed && context === this.context && revision === this.validationRevision)
+        this.validationBusy.set(false);
+    }
+  }
+  private async loadRuleCatalog(context: number): Promise<void> {
+    const revision = ++this.ruleRevision;
+    this.ruleCatalogBusy.set(true);
+    this.ruleCatalogFailure.set(null);
+    try {
+      const rules = await this.scoringRules.list();
+      if (!this.destroyed && context === this.context && revision === this.ruleRevision)
+        this.ruleCatalogState.set(rules);
+    } catch (error: unknown) {
+      if (!this.destroyed && context === this.context && revision === this.ruleRevision)
+        this.ruleCatalogFailure.set(this.failure(error));
+    } finally {
+      if (!this.destroyed && context === this.context && revision === this.ruleRevision)
+        this.ruleCatalogBusy.set(false);
+    }
+  }
+  async retryRules(): Promise<void> {
+    if (!this.saving() && !this.ruleCatalogLoading()) await this.loadRuleCatalog(this.context);
+  }
+  ruleById(id: number | null): ScoringRule | null {
+    return id === null ? null : (this.ruleCatalog().find((rule) => rule.id === id) ?? null);
   }
   private async loadCatalogs(context: number): Promise<void> {
     this.catalogBusy.set(true);
@@ -313,6 +395,36 @@ export class ScoringModelsFacade implements OnDestroy {
     if (success && first) await this.selectCriterion(first.id);
     return success;
   }
+  async saveCriterionRule(scoringRuleId: number | null): Promise<boolean> {
+    const v = this.version(),
+      criterion = this.selectedCriterion();
+    if (!v || !criterion || scoringRuleId === criterion.scoringRuleId) return false;
+    return this.mutate(
+      () => {
+        if (scoringRuleId !== null) {
+          const rule = this.ruleById(scoringRuleId);
+          if (
+            this.ruleCatalogLoading() ||
+            this.ruleCatalogError() ||
+            !rule ||
+            !isCriterionRuleCompatible(criterion.criterionCode, rule)
+          )
+            throw new ScoringModelError(
+              'VALIDATION_ERROR',
+              'Hãy chọn quy tắc đúng hợp đồng tạo điểm của tiêu chí.',
+            );
+        }
+        return this.useCases.updateCriterionRule(v.id, criterion.id, scoringRuleId);
+      },
+      (item) =>
+        this.criteriaState.update((items) =>
+          items.map((current) => (current.id === item.id ? item : current)),
+        ),
+      scoringRuleId === null
+        ? 'Đã gỡ quy tắc tạo điểm tiêu chí.'
+        : 'Đã lưu quy tắc tạo điểm tiêu chí.',
+    );
+  }
   async saveIndicator(
     input: ModelIndicatorInput,
     existing: ModelIndicator | null,
@@ -323,10 +435,28 @@ export class ScoringModelsFacade implements OnDestroy {
       return false;
     if (!existing && (c.criterionStatus !== 'ACTIVE' || this.indicatorCatalogError())) return false;
     return this.mutate(
-      () =>
-        existing
-          ? this.useCases.changeFormula(v.id, c.id, existing.id, input.formulaId)
-          : this.useCases.addIndicator(v.id, c.id, input),
+      () => {
+        // An unchanged association may be preserved even when the catalog cannot be fetched.
+        if (input.scoringRuleId !== null && input.scoringRuleId !== existing?.scoringRuleId) {
+          const rule = this.ruleById(input.scoringRuleId);
+          const indicator =
+            existing ?? this.indicatorCatalog().find((i) => i.id === input.indicatorId);
+          if (
+            this.ruleCatalogLoading() ||
+            this.ruleCatalogError() ||
+            !rule ||
+            !indicator ||
+            !isScoringRuleCompatible(indicator, rule)
+          )
+            throw new ScoringModelError(
+              'VALIDATION_ERROR',
+              'Hãy chọn một phiên bản quy tắc phù hợp từ danh sách đã tải.',
+            );
+        }
+        return existing
+          ? this.useCases.updateIndicator(v.id, c.id, existing, input)
+          : this.useCases.addIndicator(v.id, c.id, input);
+      },
       (item) => {
         this.linksState.update((items) =>
           existing ? items.map((x) => (x.id === item.id ? item : x)) : [...items, item],
@@ -336,7 +466,9 @@ export class ScoringModelsFacade implements OnDestroy {
           [c.id]: this.indicators().length,
         }));
       },
-      existing ? 'Đã cập nhật công thức áp dụng.' : 'Đã thêm cấu hình đặc trưng.',
+      existing
+        ? 'Đã lưu công thức và quy tắc chấm điểm của đặc trưng.'
+        : 'Đã thêm cấu hình đặc trưng.',
     );
   }
   async removeIndicator(item: ModelIndicator): Promise<boolean> {
@@ -366,6 +498,7 @@ export class ScoringModelsFacade implements OnDestroy {
     if (this.destroyed || !this.editable() || this.busy() || this.forbidden()) return false;
     const context = this.context;
     this.savingState.set(true);
+    this.invalidateValidation();
     this.clearFeedback();
     try {
       const result = await operation();

@@ -1,0 +1,12 @@
+<section class="rule-preview" aria-label="Cấu hình quy tắc đã chọn">
+  <div class="rule-heading">
+    <h3>{{ rule().code }}</h3>
+    <span>Phiên bản {{ rule().version }}</span>
+  </div>
+  @if (rule().description) {
+    <p class="rule-description">{{ rule().description }}</p>
+  }
+  <div class="configuration">
+    <app-scoring-rule-configuration [rule]="rule()" [unit]="unit()" />
+  </div>
+</section>
