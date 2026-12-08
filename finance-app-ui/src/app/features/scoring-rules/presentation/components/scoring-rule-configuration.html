@@ -1,0 +1,50 @@
+@switch (rule().ruleType) {
+  @case ('LINEAR_INTERPOLATION') {
+    <h3>Mốc quy đổi điểm</h3>
+    <div class="configuration-table">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Giá trị đặc trưng{{ unit() ? ' (' + unit() + ')' : '' }}</th>
+            <th scope="col">Điểm quy đổi</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (point of rule().points; track point.id) {
+            <tr>
+              <td>{{ point.inputValue }}</td>
+              <td>{{ point.scoreValue }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+  @case ('WEIGHTED_MEAN') {
+    <h3>Kết hợp điểm đặc trưng</h3>
+    <div class="configuration-table">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Mã đặc trưng</th>
+            <th scope="col">Tỷ lệ kết hợp (0–1)</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (entry of weights(); track entry.code) {
+            <tr>
+              <td>{{ entry.code }}</td>
+              <td>{{ entry.weight }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+  @case ('SINGLE_INDICATOR') {
+    <dl>
+      <dt>Đặc trưng lấy điểm đã quy đổi</dt>
+      <dd>{{ indicatorCode() }}</dd>
+    </dl>
+  }
+}

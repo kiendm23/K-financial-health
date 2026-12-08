@@ -1,3 +1,4 @@
+import { provideScoringRules } from '../scoring-rules/scoring-rule.providers';
 import { provideScoringModels } from '../scoring-models/scoring-model.providers';
 import { Routes } from '@angular/router';
 import { provideFormulas } from '../scoring-configuration/formula.providers';
@@ -10,6 +11,15 @@ export const ADMIN_ROUTES: Routes = [
     loadComponent: () =>
       import('./presentation/layout/admin-layout').then((module) => module.AdminLayout),
     children: [
+      {
+        path: 'scoring-rules',
+        providers: [provideScoringRules()],
+        title: 'Quy tắc chấm điểm | Finance App',
+        loadComponent: () =>
+          import('../scoring-rules/presentation/pages/scoring-rules-page').then(
+            (module) => module.ScoringRulesPage,
+          ),
+      },
       {
         path: 'model-versions',
         providers: [provideScoringModels()],

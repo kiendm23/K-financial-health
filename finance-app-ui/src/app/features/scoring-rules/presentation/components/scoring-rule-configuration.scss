@@ -1,0 +1,52 @@
+:host {
+  display: block;
+  min-width: 0;
+  color: #111827;
+}
+h3 {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.5;
+}
+.configuration-table {
+  overflow-x: auto;
+  border: 1px solid #d1d5db;
+  border-radius: 10px;
+  margin-top: 14px;
+  background: white;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  text-align: left;
+}
+th {
+  padding: 12px 14px;
+  background: #f9fafb;
+  color: #334155;
+  font-size: 14px;
+  font-weight: 600;
+}
+td {
+  padding: 14px;
+  border-top: 1px solid #e5e7eb;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+dl {
+  margin: 0;
+  padding: 16px;
+  border: 1px solid #d1d5db;
+  border-radius: 10px;
+  background: #f9fafb;
+}
+dt {
+  color: #52647d;
+  font-size: 14px;
+}
+dd {
+  margin: 6px 0 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}

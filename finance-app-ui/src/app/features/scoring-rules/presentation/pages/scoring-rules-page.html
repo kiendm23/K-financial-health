@@ -1,0 +1,143 @@
+<header class="page-heading">
+  <h1>Quy tắc chấm điểm</h1>
+  <div class="page-actions">
+    <button
+      class="secondary-button"
+      type="button"
+      [disabled]="data.saving() || data.loading()"
+      (click)="reload()"
+    >
+      Làm mới
+    </button>
+    <button
+      class="primary-button"
+      type="button"
+      [disabled]="data.saving() || data.forbidden()"
+      (click)="startCreate()"
+    >
+      Tạo quy tắc
+    </button>
+  </div>
+</header>
+@if (notification(); as message) {
+  <div class="notification" role="status">
+    <span>{{ message }}</span>
+    <button
+      class="text-button"
+      type="button"
+      aria-label="Đóng thông báo"
+      (click)="notification.set(null)"
+    >
+      ×
+    </button>
+  </div>
+}
+<div class="rule-workspace">
+  <section class="list-card" aria-labelledby="rule-list-title">
+    <header class="card-heading"><h2 id="rule-list-title">Danh sách quy tắc</h2></header>
+    <div class="table-scroll">
+      <table [attr.aria-busy]="data.loading()">
+        <colgroup>
+          <col class="code-column" />
+          <col class="version-column" />
+          <col class="type-column" />
+          <col />
+        </colgroup>
+        <thead>
+          <tr>
+            <th scope="col">Mã quy tắc</th>
+            <th scope="col">Phiên bản</th>
+            <th scope="col">Loại</th>
+            <th scope="col">Mô tả</th>
+          </tr>
+        </thead>
+        <tbody>
+          @if (data.loading()) {
+            @for (row of [0, 1, 2]; track row) {
+              <tr aria-hidden="true">
+                <td><span class="skeleton"></span></td>
+                <td><span class="skeleton short"></span></td>
+                <td><span class="skeleton"></span></td>
+                <td><span class="skeleton"></span></td>
+              </tr>
+            }
+          } @else if (!data.loadError()) {
+            @for (item of data.rules(); track item.id) {
+              <tr
+                class="rule-row"
+                [class.selected]="mode() === 'details' && data.rule()?.id === item.id"
+                [class.is-disabled]="data.saving()"
+                [attr.aria-disabled]="data.saving() ? 'true' : null"
+                (click)="select(item)"
+              >
+                <td>
+                  <button
+                    class="rule-code"
+                    type="button"
+                    [disabled]="data.saving()"
+                    [attr.aria-label]="'Xem quy tắc ' + item.code + ', phiên bản ' + item.version"
+                    (click)="$event.stopPropagation(); select(item)"
+                  >
+                    {{ item.code }}
+                  </button>
+                </td>
+                <td>
+                  <span class="version-badge">v{{ item.version }}</span>
+                </td>
+                <td>
+                  {{ typeLabel(item.ruleType) }}
+                </td>
+                <td class="description-cell">{{ item.description || '—' }}</td>
+              </tr>
+            } @empty {
+              <tr>
+                <td class="empty-state" colspan="4">Chưa có quy tắc chấm điểm.</td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+    @if (data.loading()) {
+      <p class="loading-status" role="status">Đang tải quy tắc chấm điểm…</p>
+    }
+    @if (data.loadError(); as error) {
+      <div class="error-state" role="alert">
+        <p>{{ error.message }}</p>
+        <button
+          class="secondary-button"
+          type="button"
+          [disabled]="data.saving()"
+          (click)="reload()"
+        >
+          Thử lại
+        </button>
+      </div>
+    }
+  </section>
+  @if (mode() === 'create') {
+    <app-scoring-rule-form
+      [source]="source()"
+      [version]="initialVersion()"
+      [resetKey]="formRevision()"
+      [busy]="data.saving()"
+      [blocked]="data.forbidden()"
+      [error]="
+        data.createError()?.message ??
+        (data.forbidden() ? 'Bạn không có quyền quản lý quy tắc chấm điểm.' : null)
+      "
+      (save)="save($event)"
+      (cancel)="cancelCreate()"
+      (edited)="data.clearCreateError()"
+    />
+  } @else {
+    <app-scoring-rule-details
+      [rule]="data.rule()"
+      [loading]="data.detailLoading()"
+      [error]="data.detailError()?.message ?? null"
+      [copyEnabled]="nextVersion() !== null && !data.saving() && !data.forbidden()"
+      (retry)="data.retryDetail()"
+      (copyVersion)="copyVersion()"
+    />
+  }
+</div>

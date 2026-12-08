@@ -1,0 +1,239 @@
+<section class="rule-panel" aria-labelledby="rule-form-title">
+  <header class="panel-heading">
+    <h2 id="rule-form-title">
+      {{ source() ? 'Tạo phiên bản quy tắc mới' : 'Tạo quy tắc chấm điểm' }}
+    </h2>
+    <button
+      class="close-button"
+      type="button"
+      aria-label="Đóng form quy tắc"
+      (click)="cancel.emit()"
+      [disabled]="busy()"
+    >
+      ×
+    </button>
+  </header>
+  @if (error(); as message) {
+    <div class="error-box" role="alert">{{ message }}</div>
+  }
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <fieldset [disabled]="busy() || blocked()">
+      <div class="form-grid">
+        <div class="field">
+          <label for="rule-code">Mã quy tắc <span aria-hidden="true">*</span></label>
+          <input
+            id="rule-code"
+            formControlName="code"
+            autocomplete="off"
+            [attr.aria-invalid]="form.controls.code.touched && form.controls.code.invalid"
+            [attr.aria-describedby]="
+              form.controls.code.touched && form.controls.code.invalid ? 'rule-code-error' : null
+            "
+          />
+          @if (form.controls.code.touched && form.controls.code.invalid) {
+            <p id="rule-code-error" class="field-error">Nhập mã quy tắc, tối đa 100 ký tự.</p>
+          }
+        </div>
+        <div class="field">
+          <label for="rule-version">Phiên bản <span aria-hidden="true">*</span></label>
+          <input
+            id="rule-version"
+            type="number"
+            formControlName="version"
+            min="1"
+            [max]="maximumVersion"
+            step="1"
+            inputmode="numeric"
+            [attr.aria-invalid]="form.controls.version.touched && form.controls.version.invalid"
+            [attr.aria-describedby]="
+              form.controls.version.touched && form.controls.version.invalid
+                ? 'rule-version-error'
+                : null
+            "
+          />
+          @if (form.controls.version.touched && form.controls.version.invalid) {
+            <p id="rule-version-error" class="field-error">
+              Nhập số nguyên từ 1 đến {{ maximumVersion }}.
+            </p>
+          }
+        </div>
+        <div class="field full-width">
+          <label for="rule-type">Loại quy tắc</label>
+          <select id="rule-type" formControlName="ruleType">
+            <option value="LINEAR_INTERPOLATION">Nội suy tuyến tính · điểm đặc trưng</option>
+            <option value="WEIGHTED_MEAN">Kết hợp điểm theo tỷ lệ · điểm tiêu chí</option>
+            <option value="SINGLE_INDICATOR">Lấy điểm một đặc trưng · điểm tiêu chí</option>
+          </select>
+        </div>
+        <div class="field full-width">
+          <label for="rule-description">Mô tả</label>
+          <textarea id="rule-description" formControlName="description" rows="3"></textarea>
+        </div>
+      </div>
+      @if (kind() === 'LINEAR_INTERPOLATION') {
+        <div class="points-heading">
+          <h3>Mốc quy đổi điểm</h3>
+          <button class="secondary-button compact" type="button" (click)="addPoint()">
+            Thêm điểm neo
+          </button>
+        </div>
+        <p class="input-hint">Giữ nguyên đơn vị đặc trưng: nhập 20 cho 20%; RM dùng số tháng.</p>
+        @if (points.touched && points.hasError('duplicateInputs')) {
+          <p class="field-error" role="alert">Các điểm neo không được trùng giá trị đặc trưng.</p>
+        }
+        <div class="points-table">
+          <table formArrayName="points">
+            <thead>
+              <tr>
+                <th scope="col">Giá trị đặc trưng</th>
+                <th scope="col">Điểm quy đổi (0–100)</th>
+                <th scope="col" class="remove-column"><span class="sr-only">Thao tác</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (point of points.controls; track point; let index = $index) {
+                <tr [formGroupName]="index">
+                  <td>
+                    <input
+                      [id]="'rule-input-' + index"
+                      formControlName="inputValue"
+                      inputmode="decimal"
+                      autocomplete="off"
+                      [attr.aria-label]="'Giá trị đặc trưng tại mốc ' + (index + 1)"
+                      [attr.aria-invalid]="!!pointError(index, 'inputValue')"
+                      [attr.aria-describedby]="
+                        pointError(index, 'inputValue') ? 'rule-input-error-' + index : null
+                      "
+                    />
+                    @if (pointError(index, 'inputValue'); as message) {
+                      <p [id]="'rule-input-error-' + index" class="field-error">{{ message }}</p>
+                    }
+                  </td>
+                  <td>
+                    <input
+                      [id]="'rule-score-' + index"
+                      formControlName="scoreValue"
+                      inputmode="decimal"
+                      autocomplete="off"
+                      [attr.aria-label]="'Điểm quy đổi tại mốc ' + (index + 1)"
+                      [attr.aria-invalid]="!!pointError(index, 'scoreValue')"
+                      [attr.aria-describedby]="
+                        pointError(index, 'scoreValue') ? 'rule-score-error-' + index : null
+                      "
+                    />
+                    @if (pointError(index, 'scoreValue'); as message) {
+                      <p [id]="'rule-score-error-' + index" class="field-error">{{ message }}</p>
+                    }
+                  </td>
+                  <td>
+                    <button
+                      class="remove-point"
+                      type="button"
+                      [attr.aria-label]="'Bỏ điểm neo ' + (index + 1)"
+                      [disabled]="points.length <= 2"
+                      (click)="removePoint(index)"
+                    >
+                      ×
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+      @if (kind() === 'WEIGHTED_MEAN') {
+        <div class="points-heading">
+          <h3>Tỷ lệ kết hợp điểm</h3>
+          <button class="secondary-button compact" type="button" (click)="addWeight()">
+            Thêm đặc trưng
+          </button>
+        </div>
+        <p class="input-hint">Kết hợp các điểm đặc trưng đã quy đổi. Tổng tỷ lệ phải bằng 1.</p>
+        <div class="points-table">
+          <table formArrayName="weights">
+            <thead>
+              <tr>
+                <th scope="col">Mã đặc trưng</th>
+                <th scope="col">Tỷ lệ (0–1)</th>
+                <th class="remove-column" scope="col"><span class="sr-only">Thao tác</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (entry of weights.controls; track entry; let index = $index) {
+                <tr [formGroupName]="index">
+                  <td>
+                    <input
+                      formControlName="code"
+                      autocomplete="off"
+                      [attr.aria-label]="'Mã đặc trưng kết hợp ' + (index + 1)"
+                      [attr.aria-invalid]="!!weightError(index, 'code')"
+                    />
+                    @if (weightError(index, 'code'); as message) {
+                      <p class="field-error">{{ message }}</p>
+                    }
+                  </td>
+                  <td>
+                    <input
+                      formControlName="weight"
+                      inputmode="decimal"
+                      autocomplete="off"
+                      [attr.aria-label]="'Tỷ lệ kết hợp ' + (index + 1)"
+                      [attr.aria-invalid]="!!weightError(index, 'weight')"
+                    />
+                    @if (weightError(index, 'weight'); as message) {
+                      <p class="field-error">{{ message }}</p>
+                    }
+                  </td>
+                  <td>
+                    <button
+                      class="remove-point"
+                      type="button"
+                      [disabled]="weights.length <= 2"
+                      [attr.aria-label]="'Bỏ mã kết hợp ' + (index + 1)"
+                      (click)="removeWeight(index)"
+                    >
+                      ×
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <p class="input-hint">
+          Tổng tỷ lệ: <strong>{{ weightTotal() ?? '—' }}</strong> / 1
+        </p>
+        @if (weights.touched && weights.hasError('weights')) {
+          <p class="field-error" role="alert">{{ weights.getError('weights') }}</p>
+        }
+      }
+      @if (kind() === 'SINGLE_INDICATOR') {
+        <div class="points-heading"><h3>Nguồn điểm tiêu chí</h3></div>
+        <div class="field">
+          <label for="rule-source-indicator"
+            >Mã đặc trưng lấy điểm <span aria-hidden="true">*</span></label
+          >
+          <input
+            id="rule-source-indicator"
+            formControlName="indicatorCode"
+            autocomplete="off"
+            [attr.aria-invalid]="
+              form.controls.indicatorCode.touched && form.controls.indicatorCode.invalid
+            "
+          />
+          @if (form.controls.indicatorCode.touched && form.controls.indicatorCode.invalid) {
+            <p class="field-error">{{ form.controls.indicatorCode.getError('component') }}</p>
+          }
+          <p class="input-hint">Sử dụng điểm đã quy đổi của đặc trưng này.</p>
+        </div>
+      }
+      <div class="form-actions">
+        <button class="primary-button" type="submit">
+          {{ busy() ? 'Đang lưu…' : 'Lưu quy tắc' }}
+        </button>
+        <button class="secondary-button" type="button" (click)="cancel.emit()">Hủy</button>
+      </div>
+    </fieldset>
+  </form>
+</section>

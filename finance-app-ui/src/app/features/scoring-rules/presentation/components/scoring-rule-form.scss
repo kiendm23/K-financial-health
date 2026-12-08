@@ -1,0 +1,125 @@
+@use '../styles/rule-controls';
+.close-button {
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid #d1d5db;
+  border-radius: 10px;
+  background: white;
+  color: #111827;
+  font-size: 28px;
+  cursor: pointer;
+}
+fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.form-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 140px;
+  gap: 20px;
+}
+.field {
+  min-width: 0;
+}
+.full-width {
+  grid-column: 1 / -1;
+}
+label {
+  display: block;
+  margin-bottom: 7px;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+input,
+select,
+textarea {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 50px;
+  padding: 12px 14px;
+  border: 1px solid #9ca7b7;
+  border-radius: 10px;
+  background: white;
+  color: #111827;
+  font: inherit;
+  line-height: 1.5;
+}
+input:read-only {
+  background: #f9fafb;
+}
+textarea {
+  min-height: 108px;
+  resize: vertical;
+}
+input:focus,
+select:focus,
+textarea:focus {
+  outline: 2px solid #94a3b8;
+  outline-offset: 2px;
+}
+input[aria-invalid='true'] {
+  border-color: #b42318;
+}
+.field-error {
+  margin-top: 6px;
+  color: #b42318;
+  font-size: 14px;
+}
+.points-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 26px;
+}
+.input-hint {
+  margin-top: 10px;
+  color: #52647d;
+  font-size: 14px;
+}
+.remove-column {
+  width: 48px;
+}
+.points-table td {
+  padding: 10px 8px;
+}
+.points-table input {
+  padding: 10px;
+  font-variant-numeric: tabular-nums;
+}
+.remove-point {
+  width: 30px;
+  min-height: 48px;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: #9b231b;
+  font-size: 24px;
+  cursor: pointer;
+}
+.form-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 26px;
+}
+.form-actions .primary-button {
+  flex: 1;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}

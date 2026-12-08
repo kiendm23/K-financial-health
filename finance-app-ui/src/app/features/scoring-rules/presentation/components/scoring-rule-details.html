@@ -1,0 +1,40 @@
+<section class="rule-panel" aria-labelledby="rule-details-title" [attr.aria-busy]="loading()">
+  <header class="panel-heading"><h2 id="rule-details-title">Chi tiết quy tắc</h2></header>
+  @if (loading()) {
+    <div class="empty-state" role="status">Đang tải chi tiết quy tắc…</div>
+  } @else if (error(); as message) {
+    <div class="error-box" role="alert">
+      <p>{{ message }}</p>
+      <button class="secondary-button" type="button" (click)="retry.emit()">Thử lại</button>
+    </div>
+  } @else if (rule(); as item) {
+    <div class="rule-identity">
+      <strong>{{ item.code }}</strong><span class="version-badge">v{{ item.version }}</span>
+    </div>
+    <dl>
+      <div>
+        <dt>Loại quy tắc</dt>
+        <dd>
+          {{ typeLabel(item.ruleType) }}
+        </dd>
+      </div>
+      <div>
+        <dt>Mô tả</dt>
+        <dd class="description">{{ item.description || 'Chưa có mô tả.' }}</dd>
+      </div>
+    </dl>
+    <app-scoring-rule-configuration [rule]="item" />
+    <div class="detail-actions">
+      <button
+        class="primary-button"
+        type="button"
+        [disabled]="!copyEnabled()"
+        (click)="copyVersion.emit()"
+      >
+        Tạo phiên bản mới
+      </button>
+    </div>
+  } @else {
+    <div class="empty-state">Chọn một quy tắc trong danh sách để xem các mốc quy đổi điểm.</div>
+  }
+</section>

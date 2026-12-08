@@ -1,0 +1,36 @@
+@use '../styles/rule-controls';
+.rule-identity {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+.rule-identity strong {
+  font-size: 22px;
+  overflow-wrap: anywhere;
+}
+dl {
+  display: grid;
+  gap: 20px;
+  margin: 0 0 26px;
+}
+dt {
+  margin-bottom: 7px;
+  color: #52647d;
+  font-size: 14px;
+}
+dd {
+  margin: 0;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.description {
+  white-space: pre-wrap;
+}
+.points-table td {
+  font-variant-numeric: tabular-nums;
+}
+.detail-actions {
+  margin-top: 26px;
+}
