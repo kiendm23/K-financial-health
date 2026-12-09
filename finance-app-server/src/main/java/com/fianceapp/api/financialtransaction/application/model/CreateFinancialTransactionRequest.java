@@ -10,7 +10,6 @@ import java.time.LocalDate;
 @Getter
 @AllArgsConstructor
 public class CreateFinancialTransactionRequest {
-    // ID này do controller lấy từ tài khoản đăng nhập, không nhận từ HTTP body.
     private final Long userId;
     private final LocalDate transactionDate;
     private final TransactionType transactionType;

@@ -26,7 +26,16 @@ public class FinancialTransactionResponse {
     private final LocalDateTime updatedAt;
 
     public static FinancialTransactionResponse from(FinancialTransaction transaction) {
-        // TODO: Ánh xạ giao dịch đã lưu sang dữ liệu trả về.
-        throw new UnsupportedOperationException("Chưa triển khai ánh xạ response giao dịch");
+        return new FinancialTransactionResponse(transaction.getId(),
+                transaction.getUserId(),
+                transaction.getImportJobId(),
+                transaction.getTransactionDate(),
+                transaction.getTransactionType(),
+                transaction.getAmount(),
+                transaction.getIsEssential(),
+                transaction.getSource(),
+                transaction.getDescription(),
+                transaction.getCreatedAt(),
+                transaction.getUpdatedAt());
     }
 }
