@@ -16,6 +16,8 @@ export class FinancialDataUseCases {
     return this.repository.list();
   }
   save(input: FinancialEntryInput, id?: number) {
+    if (input.kind !== 'fund' && input.kind !== 'bills')
+      throw new FinancialInputError('kind', 'Giao dịch phải được lưu qua API tài chính.');
     if (!isCalendarDate(input.date))
       throw new FinancialInputError('date', 'Vui lòng nhập ngày hợp lệ.');
     if (input.kind !== 'bills' && input.date > todayDate())
@@ -35,12 +37,6 @@ export class FinancialDataUseCases {
         'description',
         `Nhập ${input.kind === 'bills' ? 'tên khoản thanh toán' : 'mô tả'} tối đa ${maxLength} ký tự.`,
       );
-    if (
-      input.kind === 'expense' &&
-      input.isEssential !== null &&
-      typeof input.isEssential !== 'boolean'
-    )
-      throw new FinancialInputError('category', 'Chọn phân loại khoản chi hợp lệ.');
     if (input.kind === 'bills') {
       if (!['UNKNOWN', 'NOT_FULLY_PAID', 'FULLY_PAID'].includes(input.paymentStatus))
         throw new FinancialInputError('paymentStatus', 'Chọn tình trạng thanh toán.');

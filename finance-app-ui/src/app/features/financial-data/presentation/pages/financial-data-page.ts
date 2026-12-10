@@ -2,12 +2,20 @@ import {
   afterNextRender,
   Component,
   computed,
+  effect,
   ElementRef,
   inject,
   Injector,
   signal,
 } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
+import { Router } from '@angular/router';
+import { AuthFacade } from '../../../auth/presentation/state/auth.facade';
+import { FinancialTransactionDetail } from '../components/financial-transaction-detail';
+import { FinancialListPagination } from '../components/financial-list-pagination';
+import { BillDetail } from '../components/bill-detail';
+import { BillStatusFilter } from '../components/bill-status-filter';
+import { PaymentStatus } from '../../domain/financial-entry';
 import { FinancialEntry, FinancialEntryInput, FinancialKind } from '../../domain/financial-entry';
 import { FINANCIAL_DATA_PROVIDERS } from '../../financial-data.providers';
 import { FinanceIcon } from '../components/finance-icon';
@@ -29,6 +37,12 @@ const TABS: readonly { kind: FinancialKind; label: string; add: string; hint: st
     hint: 'Chọn khoản chi là thiết yếu (ăn uống, tiền nhà, điện nước…) hay không thiết yếu. Chuyển khoản nội bộ không tính là chi.',
   },
   {
+    kind: 'transfer',
+    label: 'Chuyển nội bộ',
+    add: 'Thêm chuyển khoản',
+    hint: 'Chuyển tiền giữa các tài khoản của chính bạn. Số tiền này được ghi riêng, không tính vào tổng thu nhập hoặc chi tiêu.',
+  },
+  {
     kind: 'fund',
     label: 'Quỹ dự phòng',
     add: 'Cập nhật số dư',
@@ -43,7 +57,15 @@ const TABS: readonly { kind: FinancialKind; label: string; add: string; hint: st
 ];
 @Component({
   selector: 'app-financial-data-page',
-  imports: [FinanceIcon, FinancialEntryForm, FinancialEntryTable],
+  imports: [
+    FinanceIcon,
+    FinancialEntryForm,
+    FinancialEntryTable,
+    FinancialTransactionDetail,
+    FinancialListPagination,
+    BillDetail,
+    BillStatusFilter,
+  ],
   providers: FINANCIAL_DATA_PROVIDERS,
   templateUrl: './financial-data-page.html',
   styleUrl: './financial-data-page.scss',
@@ -52,34 +74,50 @@ export class FinancialDataPage {
   protected readonly data = inject(FinancialDataFacade);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
+  private readonly auth = inject(AuthFacade);
+  private readonly router = inject(Router);
   protected readonly tabs = TABS;
   protected readonly activeTab = computed(() => TABS.find((tab) => tab.kind === this.data.kind())!);
   protected readonly formOpen = signal(true);
   protected readonly editing = signal<FinancialEntry | null>(null);
   protected readonly deleting = signal<FinancialEntry | null>(null);
   protected readonly formTitle = computed(() =>
-    this.editing()
-      ? this.data.kind() === 'income'
-        ? 'Sửa khoản thu'
-        : this.data.kind() === 'expense'
-          ? 'Sửa khoản chi'
-          : this.data.kind() === 'fund'
-            ? 'Sửa số dư quỹ dự phòng'
-            : 'Sửa khoản phải thanh toán'
-      : this.data.kind() === 'fund'
-        ? 'Cập nhật số dư quỹ dự phòng'
-        : this.data.kind() === 'bills'
-          ? 'Thêm khoản phải thanh toán'
-          : this.activeTab().add,
+    typeof this.editing()?.id === 'string'
+      ? this.data.kind() === 'bills'
+        ? 'Sửa khoản phải thanh toán'
+        : 'Sửa giao dịch'
+      : this.editing()
+        ? this.data.kind() === 'income'
+          ? 'Sửa khoản thu'
+          : this.data.kind() === 'expense'
+            ? 'Sửa khoản chi'
+            : this.data.kind() === 'fund'
+              ? 'Sửa số dư quỹ dự phòng'
+              : 'Sửa khoản phải thanh toán'
+        : this.data.kind() === 'fund'
+          ? 'Cập nhật số dư quỹ dự phòng'
+          : this.data.kind() === 'bills'
+            ? 'Thêm khoản phải thanh toán'
+            : this.activeTab().add,
   );
   constructor() {
     const tab = inject(ActivatedRoute).snapshot.queryParamMap.get('tab');
     if (TABS.some((item) => item.kind === tab)) this.data.kind.set(tab as FinancialKind);
     void this.data.load();
+    effect(() => {
+      if (this.data.sessionExpired()) {
+        this.auth.invalidateSession();
+        void this.router.navigate(['/auth/sign-in']);
+      }
+    });
   }
   protected selectTab(kind: FinancialKind): void {
     if (this.data.saving() || this.data.kind() === kind) return;
     this.data.kind.set(kind);
+    this.data.closeEditor();
+    this.data.pageIndex.set(0);
+    this.data.closeDetail();
+    if (this.data.serverActive() && this.data.needsLoad()) void this.data.load();
     this.data.search.set('');
     this.data.error.set(null);
     this.data.notice.set(null);
@@ -89,12 +127,19 @@ export class FinancialDataPage {
   }
   protected changeMonth(event: Event): void {
     const input = event.target as HTMLInputElement;
-    if (/^(?:19|[2-9]\d)\d{2}-(?:0[1-9]|1[0-2])$/.test(input.value))
+    if (/^[1-9]\d{3}-(?:0[1-9]|1[0-2])$/.test(input.value)) {
       this.data.month.set(input.value);
-    else input.value = this.data.month();
+      this.cancelEditor();
+      this.data.pageIndex.set(0);
+      this.data.closeDetail();
+      void this.data.load();
+    } else input.value = this.data.month();
     this.deleting.set(null);
   }
   protected add(): void {
+    if (this.data.saving() || !this.data.serverActive()) return;
+    this.data.closeEditor();
+    this.data.closeDetail();
     this.editing.set(null);
     this.deleting.set(null);
     this.data.error.set(null);
@@ -110,6 +155,11 @@ export class FinancialDataPage {
     );
   }
   protected edit(row: FinancialEntry): void {
+    if (this.data.saving()) return;
+    if (typeof row.id === 'string') {
+      void this.editTransaction(row.id);
+      return;
+    }
     this.editing.set(row);
     this.deleting.set(null);
     this.data.error.set(null);
@@ -118,6 +168,9 @@ export class FinancialDataPage {
     this.focus('app-financial-entry-form input');
   }
   protected requestDelete(row: FinancialEntry): void {
+    if (this.data.saving() || this.data.kind() === 'bills' || this.data.kind() === 'fund') return;
+    this.data.error.set(null);
+    this.data.notice.set(null);
     this.deleting.set(row);
     this.focus('#delete-financial-entry');
   }
@@ -146,5 +199,54 @@ export class FinancialDataPage {
       },
       { injector: this.injector },
     );
+  }
+  protected openDetail(row: FinancialEntry): void {
+    if (typeof row.id === 'string') {
+      void this.data.openDetail(row.id);
+      this.focus(
+        this.data.kind() === 'bills'
+          ? 'app-bill-detail section'
+          : 'app-financial-transaction-detail section',
+      );
+    }
+  }
+  protected reload(): void {
+    if (this.data.saving()) return;
+    this.cancelEditor();
+    this.deleting.set(null);
+    this.data.closeDetail();
+    void this.data.load();
+  }
+  protected cancelEditor(): void {
+    this.data.closeEditor();
+    this.editing.set(null);
+    this.formOpen.set(false);
+  }
+  protected retryEdit(): void {
+    const id = this.data.editorId();
+    if (id) void this.editTransaction(id);
+  }
+  private async editTransaction(id: string): Promise<void> {
+    this.editing.set(null);
+    this.formOpen.set(false);
+    this.deleting.set(null);
+    this.data.closeDetail();
+    this.data.error.set(null);
+    this.data.notice.set(null);
+    const entry = await this.data.loadEditor(id);
+    if (entry && this.data.editorId() === id) {
+      this.editing.set(entry);
+      this.formOpen.set(true);
+      this.focus('app-financial-entry-form input');
+    }
+  }
+  protected changeBillStatus(value: PaymentStatus | ''): void {
+    if (this.data.saving()) return;
+    this.data.billStatus.set(value);
+    this.data.setSearch('');
+    this.data.closeDetail();
+    this.cancelEditor();
+    this.deleting.set(null);
+    void this.data.load();
   }
 }

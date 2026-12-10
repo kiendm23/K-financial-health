@@ -1,4 +1,4 @@
-export type FinancialKind = 'income' | 'expense' | 'fund' | 'bills';
+export type FinancialKind = 'income' | 'expense' | 'transfer' | 'fund' | 'bills';
 export type PaymentStatus = 'UNKNOWN' | 'NOT_FULLY_PAID' | 'FULLY_PAID';
 
 interface EntryFields {
@@ -8,7 +8,7 @@ interface EntryFields {
 }
 export type FinancialEntryInput = EntryFields &
   (
-    | { readonly kind: 'income' | 'fund' }
+    | { readonly kind: 'income' | 'transfer' | 'fund' }
     | { readonly kind: 'expense'; readonly isEssential: boolean | null }
     | {
         readonly kind: 'bills';
@@ -16,7 +16,11 @@ export type FinancialEntryInput = EntryFields &
         readonly fullyPaidAt: string | null;
       }
   );
-export type FinancialEntry = FinancialEntryInput & { readonly id: number };
+export type FinancialEntry = FinancialEntryInput & { readonly id: number | string };
+
+export function isTransactionKind(kind: FinancialKind): boolean {
+  return kind === 'income' || kind === 'expense' || kind === 'transfer';
+}
 
 export function todayDate(): string {
   const now = new Date();
@@ -25,7 +29,7 @@ export function todayDate(): string {
 export function isCalendarDate(value: string): boolean {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
   const [year, month, day] = value.split('-').map(Number);
-  if (year < 1900 || year > 9999 || month < 1 || month > 12 || day < 1) return false;
+  if (year < 1000 || year > 9999 || month < 1 || month > 12 || day < 1) return false;
   return day <= new Date(year, month, 0).getDate();
 }
 export function dateLabel(value: string | null): string {

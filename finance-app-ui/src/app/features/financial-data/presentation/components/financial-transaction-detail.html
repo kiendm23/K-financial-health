@@ -1,0 +1,69 @@
+<section tabindex="-1" aria-labelledby="transaction-detail-title" [attr.aria-busy]="loading()">
+  <header>
+    <h2 id="transaction-detail-title">Chi tiết giao dịch</h2>
+    <button class="icon-button" type="button" aria-label="Đóng chi tiết" (click)="close.emit()">
+      <app-finance-icon name="close" />
+    </button>
+  </header>
+  @if (loading()) {
+    <p role="status">Đang tải chi tiết giao dịch…</p>
+  } @else if (error(); as message) {
+    <div role="alert">
+      <p>{{ message }}</p>
+      <button class="button" type="button" (click)="retry.emit()">Thử lại</button>
+    </div>
+  } @else if (transaction(); as row) {
+    <div class="detail-summary">
+      <span>{{ type(row) }}</span><strong>{{ amount(row.amount) }}</strong>
+    </div>
+    <dl>
+      <div>
+        <dt>Ngày giao dịch</dt>
+        <dd>{{ date(row.transactionDate) }}</dd>
+      </div>
+      <div>
+        <dt>Mã giao dịch</dt>
+        <dd>#{{ row.id }}</dd>
+      </div>
+      @if (row.transactionType === 'EXPENSE') {
+        <div>
+          <dt>Danh mục</dt>
+          <dd>
+            {{
+              row.isEssential === true
+                ? 'Thiết yếu'
+                : row.isEssential === false
+                  ? 'Không thiết yếu'
+                  : 'Chưa phân loại'
+            }}
+          </dd>
+        </div>
+      }
+      <div>
+        <dt>Nguồn dữ liệu</dt>
+        <dd>
+          {{
+            row.source === 'MANUAL'
+              ? 'Nhập thủ công'
+              : row.source === 'CSV'
+                ? 'Nhập từ CSV'
+                : row.source
+          }}
+        </dd>
+      </div>
+      <div>
+        <dt>Thời điểm tạo</dt>
+        <dd>{{ time(row.createdAt) }}</dd>
+      </div>
+      <div>
+        <dt>Cập nhật lần cuối</dt>
+        <dd>{{ time(row.updatedAt) }}</dd>
+      </div>
+      <div class="description">
+        <dt>Mô tả</dt>
+        <dd>{{ row.description || 'Không có mô tả' }}</dd>
+      </div>
+    </dl>
+    <p class="read-only">Dùng nút Sửa hoặc Xóa ở hàng giao dịch để thay đổi dữ liệu.</p>
+  }
+</section>

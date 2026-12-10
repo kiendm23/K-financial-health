@@ -1,14 +1,19 @@
 import { inject, Provider } from '@angular/core';
-import { FinancialDataUseCases } from './application/financial-data.use-cases';
-import { FinancialDataRepository } from './domain/financial-data.repository';
-import { InMemoryFinancialDataRepository } from './infrastructure/in-memory-financial-data.repository';
+import { BillUseCases } from './application/bill.use-cases';
+import { BillRepository } from './domain/bill.repository';
+import { HttpBillRepository } from './infrastructure/http/http-bill.repository';
 import { FinancialDataFacade } from './presentation/state/financial-data.facade';
+import { FinancialTransactionRepository } from './domain/financial-transaction.repository';
+import { HttpFinancialTransactionRepository } from './infrastructure/http/http-financial-transaction.repository';
+import { FinancialTransactionUseCases } from './application/financial-transaction.use-cases';
 
 export const FINANCIAL_DATA_PROVIDERS: Provider[] = [
-  { provide: FinancialDataRepository, useClass: InMemoryFinancialDataRepository },
+  { provide: FinancialTransactionRepository, useClass: HttpFinancialTransactionRepository },
   {
-    provide: FinancialDataUseCases,
-    useFactory: () => new FinancialDataUseCases(inject(FinancialDataRepository)),
+    provide: FinancialTransactionUseCases,
+    useFactory: () => new FinancialTransactionUseCases(inject(FinancialTransactionRepository)),
   },
+  { provide: BillRepository, useClass: HttpBillRepository },
+  { provide: BillUseCases, useFactory: () => new BillUseCases(inject(BillRepository)) },
   FinancialDataFacade,
 ];

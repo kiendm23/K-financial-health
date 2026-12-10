@@ -11,9 +11,8 @@
           <app-finance-icon [name]="item.icon" /><span>{{ item.label }}</span>
         </a>
       } @else {
-        <button type="button" disabled [title]="item.label + ' — Sắp có'">
-          <app-finance-icon [name]="item.icon" /><span>{{ item.label }}</span
-          ><small>Sắp có</small>
+        <button type="button">
+          <app-finance-icon [name]="item.icon" /><span>{{ item.label }}</span>
         </button>
       }
     }

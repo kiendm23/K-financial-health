@@ -1,4 +1,4 @@
-import { Component, effect, inject, input, output, untracked } from '@angular/core';
+import { Component, computed, effect, inject, input, output, untracked } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import {
@@ -23,11 +23,14 @@ export class FinancialEntryForm {
   readonly entry = input<FinancialEntry | null>(null);
   readonly title = input('Thêm khoản chi');
   readonly busy = input(false);
+  readonly allowTypeChange = input(false);
+  readonly interactive = input(true);
   readonly submitted = output<FinancialEntryInput>();
   readonly cancelled = output<void>();
   private readonly fb = inject(FormBuilder).nonNullable;
   protected readonly today = todayDate();
   protected readonly form = this.fb.group({
+    transactionKind: this.fb.control<FinancialKind>('expense'),
     date: ['', [Validators.required]],
     amount: ['', [Validators.required]],
     description: [''],
@@ -35,6 +38,12 @@ export class FinancialEntryForm {
     paymentStatus: this.fb.control<PaymentStatus>('UNKNOWN'),
     fullyPaidAt: [''],
   });
+  private readonly selectedKind = toSignal(this.form.controls.transactionKind.valueChanges, {
+    initialValue: 'expense' as FinancialKind,
+  });
+  protected readonly currentKind = computed(() =>
+    this.allowTypeChange() ? this.selectedKind() : this.kind(),
+  );
   protected readonly payment = toSignal(this.form.controls.paymentStatus.valueChanges, {
     initialValue: 'UNKNOWN' as PaymentStatus,
   });
@@ -44,6 +53,7 @@ export class FinancialEntryForm {
         entry = this.entry();
       untracked(() => {
         this.form.reset({
+          transactionKind: kind,
           date: entry?.date ?? '',
           amount: entry?.amount ?? '',
           description: entry?.description ?? '',
@@ -54,14 +64,16 @@ export class FinancialEntryForm {
                 : entry.isEssential
                   ? 'essential'
                   : 'optional'
-              : 'essential',
+              : entry
+                ? 'unknown'
+                : 'essential',
           paymentStatus: entry?.kind === 'bills' ? entry.paymentStatus : 'UNKNOWN',
           fullyPaidAt: entry?.kind === 'bills' ? (entry.fullyPaidAt ?? '') : '',
         });
         this.form.controls.date.setValidators([
           Validators.required,
           (control) =>
-            !isCalendarDate(control.value) || (kind !== 'bills' && control.value > this.today)
+            !isCalendarDate(control.value) || (kind === 'fund' && control.value > this.today)
               ? { date: true }
               : null,
         ]);
@@ -76,9 +88,15 @@ export class FinancialEntryForm {
           kind === 'bills'
             ? [
                 (control) => (!String(control.value).trim() ? { required: true } : null),
-                Validators.maxLength(255),
+                (control) =>
+                  Array.from(String(control.value).trim()).length > 255
+                    ? { maxlength: true }
+                    : null,
               ]
-            : [Validators.maxLength(500)],
+            : [
+                (control) =>
+                  Array.from(String(control.value)).length > 500 ? { maxlength: true } : null,
+              ],
         );
         this.form.controls.fullyPaidAt.setValidators([
           (control) =>
@@ -105,17 +123,19 @@ export class FinancialEntryForm {
         : 'Nhập số tiền lớn hơn 0, tối đa 17 chữ số và 2 số thập phân.';
     if (control.hasError('maxlength'))
       return this.kind() === 'bills' ? 'Tối đa 255 ký tự.' : 'Tối đa 500 ký tự.';
-    return 'Nhập ngày hợp lệ, không ở tương lai.';
+    return this.kind() === 'fund' || name === 'fullyPaidAt'
+      ? 'Nhập ngày hợp lệ, không ở tương lai.'
+      : 'Nhập ngày hợp lệ từ 01/01/1000 đến 31/12/9999.';
   }
   protected submit(element: HTMLFormElement): void {
-    if (this.busy()) return;
+    if (this.busy() || !this.interactive()) return;
     this.form.markAllAsTouched();
     if (this.form.invalid) {
       element.querySelector<HTMLElement>('.ng-invalid:not(form)')?.focus();
       return;
     }
     const raw = this.form.getRawValue(),
-      kind = this.kind();
+      kind = this.currentKind();
     const common = { date: raw.date, amount: raw.amount, description: raw.description };
     const input: FinancialEntryInput =
       kind === 'expense'

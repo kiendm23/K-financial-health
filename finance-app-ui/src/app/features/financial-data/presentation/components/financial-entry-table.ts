@@ -15,9 +15,25 @@ export class FinancialEntryTable {
   readonly busy = input(false);
   readonly loading = input(false);
   readonly searching = input(false);
+  readonly persisted = input(false);
+  readonly canEdit = input(true);
+  readonly canRemove = input(true);
+  readonly error = input<string | null>(null);
+  readonly details = output<FinancialEntry>();
   readonly edit = output<FinancialEntry>();
   readonly remove = output<FinancialEntry>();
   protected readonly date = dateLabel;
+  protected openRow(row: FinancialEntry, event: MouseEvent): void {
+    if (this.persisted() && !this.busy() && !(event.target as HTMLElement).closest('button'))
+      this.details.emit(row);
+  }
+  protected rowKey(row: FinancialEntry, event: KeyboardEvent): void {
+    if (event.target !== event.currentTarget || !this.persisted() || this.busy()) return;
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      this.details.emit(row);
+    }
+  }
   protected amount(value: string): string {
     return moneyLabel(moneyMinor(value) ?? 0n);
   }

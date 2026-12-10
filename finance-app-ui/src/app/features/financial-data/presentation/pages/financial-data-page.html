@@ -5,11 +5,18 @@
       <p>Ghi lại thu – chi hằng ngày và theo dõi dữ liệu của bạn.</p>
     </div>
     <div class="heading-actions">
-      <span title="Chức năng nhập CSV chưa có API"
-        ><button type="button" class="button" disabled>
-          <app-finance-icon name="upload" />Tải lên CSV
-        </button></span
-      ><button type="button" class="button primary" (click)="add()" [disabled]="data.saving()">
+      @if (data.serverActive()) {
+        <button
+          class="button"
+          type="button"
+          (click)="reload()"
+          [disabled]="data.loading() || data.saving()"
+        >
+          Làm mới
+        </button>
+      }
+      <button type="button" class="button"><app-finance-icon name="upload" />Tải lên CSV</button>
+      <button type="button" class="button primary" (click)="add()" [disabled]="data.saving()">
         <app-finance-icon name="plus" />{{ activeTab().add }}
       </button>
     </div>
@@ -27,10 +34,6 @@
       </button>
     }
   </nav>
-  <div class="draft-notice">
-    <span class="draft-label">Bản nhập thử</span>
-    <p>Dữ liệu chỉ giữ trong trang này và mất khi tải lại hoặc rời trang. Chưa lưu lên máy chủ.</p>
-  </div>
   <section class="stats" aria-label="Tổng hợp dữ liệu">
     @for (stat of data.stats(); track stat.label) {
       <article>
@@ -43,6 +46,19 @@
     <app-finance-icon name="info" />
     <p>{{ activeTab().hint }}</p>
   </div>
+  @if (data.loadError(); as message) {
+    <div class="error-message" role="alert">
+      <p>{{ message }}</p>
+      <button
+        type="button"
+        class="button"
+        (click)="reload()"
+        [disabled]="data.loading() || data.saving()"
+      >
+        Thử lại
+      </button>
+    </div>
+  }
   @if (data.error(); as message) {
     <div class="error-message" role="alert">
       <p>{{ message }}</p>
@@ -79,8 +95,15 @@
           placeholder="Tìm kiếm"
           aria-label="Tìm bản ghi theo mô tả hoặc ngày"
           [value]="data.search()"
-          (input)="data.search.set($any($event.target).value)"
+          (input)="data.setSearch($any($event.target).value)"
       /></label>
+      @if (data.kind() === 'bills') {
+        <app-bill-status-filter
+          [value]="data.billStatus()"
+          [busy]="data.saving()"
+          (changed)="changeBillStatus($event)"
+        />
+      }
       <label class="month-filter"
         ><span>Tháng</span
         ><input
@@ -88,24 +111,76 @@
           aria-label="Tháng dữ liệu"
           [value]="data.month()"
           (change)="changeMonth($event)"
-          min="1900-01"
+          min="1000-01"
           max="9999-12"
+          [disabled]="data.saving()"
       /></label>
     </div>
     <app-financial-entry-table
       [kind]="data.kind()"
-      [rows]="data.rows()"
+      [rows]="data.visibleRows()"
       [busy]="data.loading() || data.saving()"
       [loading]="data.loading()"
       [searching]="!!data.search().trim()"
+      [persisted]="data.serverActive()"
+      [canEdit]="data.serverActive()"
+      [canRemove]="
+        data.kind() === 'income' || data.kind() === 'expense' || data.kind() === 'transfer'
+      "
+      [error]="data.loadError()"
+      (details)="openDetail($event)"
       (edit)="edit($event)"
       (remove)="requestDelete($event)"
     />
+    @if (data.loading()) {
+      <p class="list-progress" role="status">
+        {{
+          data.kind() === 'bills'
+            ? 'Đang tải khoản phải thanh toán trong tháng'
+            : 'Đang tải giao dịch trong tháng'
+        }}
+        @if (data.loadProgress().total) {
+          : {{ data.loadProgress().loaded }}/{{ data.loadProgress().total }}
+        }
+        …
+      </p>
+    } @else if (!data.loadError() && data.rows().length) {
+      <app-financial-list-pagination
+        [total]="data.rows().length"
+        [page]="data.currentPage()"
+        [pages]="data.pageCount()"
+        [disabled]="data.saving()"
+        (changed)="data.pageIndex.set($event)"
+      />
+    }
   </section>
+  @if (data.detailId()) {
+    @if (data.kind() === 'bills') {
+      <app-bill-detail
+        [bill]="data.billDetail()"
+        [loading]="data.detailLoading()"
+        [error]="data.detailError()"
+        (close)="data.closeDetail()"
+        (retry)="data.openDetail(data.detailId()!)"
+      />
+    } @else {
+      <app-financial-transaction-detail
+        [transaction]="data.detail()"
+        [loading]="data.detailLoading()"
+        [error]="data.detailError()"
+        (close)="data.closeDetail()"
+        (retry)="data.openDetail(data.detailId()!)"
+      />
+    }
+  }
   @if (deleting(); as row) {
     <section class="delete-confirm" role="group" aria-label="Xác nhận xóa bản ghi">
       <p>
-        Xóa <strong>{{ row.description || 'bản ghi đã chọn' }}</strong> khỏi bản nhập thử?
+        Xóa <strong>{{ row.description || 'bản ghi đã chọn' }}</strong>{{
+          data.serverActive()
+            ? ' khỏi tài khoản của bạn? Giao dịch sẽ bị xóa vĩnh viễn.'
+            : ' khỏi bản nhập thử?'
+        }}
       </p>
       <div>
         <button
@@ -127,14 +202,31 @@
       </div>
     </section>
   }
+  @if (data.editorLoading() || data.editorError()) {
+    <section
+      class="error-message"
+      [attr.role]="data.editorError() ? 'alert' : 'status'"
+      aria-label="Tải giao dịch để chỉnh sửa"
+    >
+      <p>{{ data.editorError() || 'Đang tải thông tin mới nhất…' }}</p>
+      <div>
+        @if (data.editorError()) {
+          <button class="button" type="button" (click)="retryEdit()">Thử lại</button>
+        }
+        <button class="button" type="button" (click)="cancelEditor()">Hủy</button>
+      </div>
+    </section>
+  }
   @if (formOpen()) {
     <app-financial-entry-form
-      [kind]="data.kind()"
+      [kind]="editing()?.kind ?? data.kind()"
       [entry]="editing()"
       [title]="formTitle()"
       [busy]="data.loading() || data.saving()"
+      [allowTypeChange]="!!editing() && data.serverActive() && data.kind() !== 'bills'"
+      [interactive]="data.serverActive()"
       (submitted)="save($event)"
-      (cancelled)="formOpen.set(false); editing.set(null)"
+      (cancelled)="cancelEditor()"
     />
   }
 </div>

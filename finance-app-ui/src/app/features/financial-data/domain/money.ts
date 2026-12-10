@@ -1,8 +1,11 @@
 /** VND amounts use DECIMAL(19,2); never convert stored money to floating point. */
 export function moneyMinor(value: string): bigint | null {
   const normalized = value.trim().replace(',', '.');
-  if (!/^\d{1,17}(?:\.\d{1,2})?$/.test(normalized)) return null;
-  const [whole, fraction = ''] = normalized.split('.');
+  if (!/^\d+(?:\.\d+)?$/.test(normalized)) return null;
+  const [rawWhole, rawFraction = ''] = normalized.split('.');
+  const whole = rawWhole.replace(/^0+(?=\d)/, '');
+  const fraction = rawFraction.replace(/0+$/, '');
+  if (whole.length > 17 || fraction.length > 2) return null;
   return BigInt(whole) * 100n + BigInt(fraction.padEnd(2, '0'));
 }
 export function moneyDecimal(value: bigint): string {

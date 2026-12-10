@@ -1,0 +1,75 @@
+<section tabindex="-1" aria-labelledby="bill-detail-title" [attr.aria-busy]="loading()">
+  <header>
+    <h2 id="bill-detail-title">Chi tiết khoản phải thanh toán</h2>
+    <button class="icon-button" type="button" aria-label="Đóng chi tiết" (click)="close.emit()">
+      <app-finance-icon name="close" />
+    </button>
+  </header>
+  @if (loading()) {
+    <p role="status">Đang tải khoản phải thanh toán…</p>
+  } @else if (error(); as message) {
+    <div role="alert">
+      <p>{{ message }}</p>
+      <button class="button" type="button" (click)="retry.emit()">Thử lại</button>
+    </div>
+  } @else if (bill(); as row) {
+    <div class="summary">
+      <p>{{ row.billName }}</p>
+      <strong>{{ amount(row.amountDue) }}</strong>
+    </div>
+    <dl>
+      <div>
+        <dt>Ngày đến hạn</dt>
+        <dd>{{ date(row.dueDate) }}</dd>
+      </div>
+      <div>
+        <dt>Tình trạng thanh toán</dt>
+        <dd>
+          {{
+            row.paymentStatus === 'FULLY_PAID'
+              ? 'Đã trả đủ'
+              : row.paymentStatus === 'NOT_FULLY_PAID'
+                ? 'Chưa trả đủ'
+                : 'Chưa rõ'
+          }}
+        </dd>
+      </div>
+      <div>
+        <dt>Ngày trả đủ</dt>
+        <dd>
+          {{
+            row.fullyPaidAt
+              ? date(row.fullyPaidAt)
+              : row.paymentStatus === 'FULLY_PAID'
+                ? 'Chưa rõ ngày'
+                : '—'
+          }}
+        </dd>
+      </div>
+      <div>
+        <dt>Mã khoản thanh toán</dt>
+        <dd>#{{ row.id }}</dd>
+      </div>
+      <div>
+        <dt>Nguồn dữ liệu</dt>
+        <dd>
+          {{
+            row.source === 'MANUAL'
+              ? 'Nhập thủ công'
+              : row.source === 'CSV'
+                ? 'Nhập từ CSV'
+                : row.source
+          }}
+        </dd>
+      </div>
+      <div>
+        <dt>Thời điểm tạo</dt>
+        <dd>{{ time(row.createdAt) }}</dd>
+      </div>
+      <div>
+        <dt>Cập nhật lần cuối</dt>
+        <dd>{{ time(row.updatedAt) }}</dd>
+      </div>
+    </dl>
+  }
+</section>

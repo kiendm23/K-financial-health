@@ -4,11 +4,13 @@
       {{
         kind() === 'expense'
           ? 'Danh sách chi tiêu'
-          : kind() === 'income'
-            ? 'Danh sách thu nhập'
-            : kind() === 'fund'
-              ? 'Lịch sử xác nhận số dư dự phòng'
-              : 'Danh sách khoản phải thanh toán'
+          : kind() === 'transfer'
+            ? 'Danh sách chuyển khoản nội bộ'
+            : kind() === 'income'
+              ? 'Danh sách thu nhập'
+              : kind() === 'fund'
+                ? 'Lịch sử xác nhận số dư dự phòng'
+                : 'Danh sách khoản phải thanh toán'
       }}
     </caption>
     <thead>
@@ -40,9 +42,20 @@
             Đang tải dữ liệu…
           </td>
         </tr>
+      } @else if (error()) {
+        <tr>
+          <td [attr.colspan]="kind() === 'bills' ? 6 : kind() === 'expense' ? 5 : 4" class="empty">
+            Chưa tải được danh sách. Vui lòng thử lại.
+          </td>
+        </tr>
       } @else {
         @for (row of rows(); track row.id) {
-          <tr>
+          <tr
+            [class.clickable]="persisted()"
+            [attr.tabindex]="persisted() ? 0 : null"
+            (click)="openRow(row, $event)"
+            (keydown)="rowKey(row, $event)"
+          >
             <td class="date-column">{{ date(row.date) }}</td>
             <td class="description">{{ row.description || 'Không có mô tả' }}</td>
             @if (kind() === 'expense' || kind() === 'bills') {
@@ -57,13 +70,27 @@
               <strong>{{ amount(row.amount) }}</strong>
             </td>
             <td class="row-actions">
+              @if (persisted()) {
+                <button
+                  class="icon-button"
+                  type="button"
+                  [disabled]="busy()"
+                  [attr.aria-label]="
+                    'Xem chi tiết ' + (row.description || 'giao dịch ngày ' + date(row.date))
+                  "
+                  title="Xem chi tiết"
+                  (click)="$event.stopPropagation(); details.emit(row)"
+                >
+                  <app-finance-icon name="info" />
+                </button>
+              }
               <button
                 class="icon-button"
                 type="button"
                 [attr.aria-label]="'Sửa ' + (row.description || 'bản ghi ngày ' + date(row.date))"
                 title="Sửa bản ghi"
                 [disabled]="busy()"
-                (click)="edit.emit(row)"
+                (click)="$event.stopPropagation(); canEdit() && edit.emit(row)"
               >
                 <app-finance-icon name="edit" /></button
               ><button
@@ -72,7 +99,7 @@
                 [attr.aria-label]="'Xóa ' + (row.description || 'bản ghi ngày ' + date(row.date))"
                 title="Xóa bản ghi"
                 [disabled]="busy()"
-                (click)="remove.emit(row)"
+                (click)="$event.stopPropagation(); canRemove() && remove.emit(row)"
               >
                 <app-finance-icon name="trash" />
               </button>
@@ -91,7 +118,7 @@
                 {{
                   searching()
                     ? 'Thử tìm bằng mô tả hoặc chọn tháng khác.'
-                    : 'Thêm bản ghi đầu tiên bằng form bên dưới.'
+                    : 'Không có bản ghi trong bộ lọc hiện tại.'
                 }}
               </p>
             </td>

@@ -46,7 +46,17 @@ td {
   font-weight: 600;
 }
 .actions-column {
-  width: 88px;
+  width: 116px;
+}
+.clickable {
+  cursor: pointer;
+}
+.clickable:hover {
+  background: #f5fbfa;
+}
+.clickable:focus-visible {
+  outline: 2px solid #0f766e;
+  outline-offset: -2px;
 }
 .row-actions {
   padding: 8px 10px;

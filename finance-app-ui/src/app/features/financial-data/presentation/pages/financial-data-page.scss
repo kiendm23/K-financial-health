@@ -73,6 +73,16 @@ h1 {
   font-weight: 600;
   color: #0f766e;
 }
+.saved-notice {
+  margin: -8px 0;
+  color: #0f766e;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.list-progress {
+  padding: 0 20px 16px;
+  color: #5b6676;
+}
 .stats {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
