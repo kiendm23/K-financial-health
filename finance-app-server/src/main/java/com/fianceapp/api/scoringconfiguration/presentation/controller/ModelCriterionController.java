@@ -23,7 +23,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/scoring-model-versions/{modelVersionId}/model-criteria")
-@PreAuthorize("hasRole('ADMIN')")
+@PreAuthorize("hasAnyRole('ADMIN', 'MODERATOR')")
 public class ModelCriterionController {
     private final ModelCriterionUseCase configurations;
 

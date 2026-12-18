@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -27,7 +28,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/scoring-model-versions")
-@PreAuthorize("hasRole('ADMIN')")
+@PreAuthorize("hasAnyRole('ADMIN', 'MODERATOR')")
 public class ScoringModelVersionController {
     private final ScoringModelVersionUseCase versions;
     private final ValidateScoringModelVersionUseCase validation;
@@ -59,6 +60,11 @@ public class ScoringModelVersionController {
     @GetMapping("/{id}/validation")
     public ResponseEntity<ScoringModelVersionValidationResponse> validate(@PathVariable("id") Long id) {
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(validation.validate(id));
+    }
+
+    @PutMapping("/{id}/publication")
+    public ResponseEntity<ScoringModelVersionResponse> publish(@PathVariable("id") Long id) {
+        return ResponseEntity.ok(versions.publish(id));
     }
 
     @PatchMapping("/{id}")

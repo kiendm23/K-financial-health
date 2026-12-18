@@ -12,6 +12,8 @@ import java.util.List;
 import java.util.Optional;
 
 public interface SpringDataScoringModelVersionRepository extends JpaRepository<ScoringModelVersionJpaEntity, Long> {
+    Optional<ScoringModelVersionJpaEntity> findFirstByStatusOrderByPublishedAtDescIdDesc(ScoringModelVersionStatus status);
+
     boolean existsByVersionCode(String versionCode);
 
     boolean existsByVersionCodeAndIdNot(String versionCode, Long id);

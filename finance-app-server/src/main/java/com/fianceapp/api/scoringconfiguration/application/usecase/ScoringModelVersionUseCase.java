@@ -8,6 +8,8 @@ import com.fianceapp.api.scoringconfiguration.domain.model.ScoringModelVersionSt
 import java.util.List;
 
 public interface ScoringModelVersionUseCase {
+    ScoringModelVersionResponse publish(Long id);
+
     ScoringModelVersionResponse create(CreateScoringModelVersionRequest request);
 
     ScoringModelVersionResponse getById(Long id);

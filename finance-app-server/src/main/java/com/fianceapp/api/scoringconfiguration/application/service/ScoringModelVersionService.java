@@ -12,6 +12,7 @@ import com.fianceapp.api.scoringconfiguration.application.usecase.ScoringModelVe
 import com.fianceapp.api.scoringconfiguration.domain.model.ScoringModelVersion;
 import com.fianceapp.api.scoringconfiguration.domain.model.ScoringModelVersionStatus;
 
+import com.fianceapp.api.scoringconfiguration.application.usecase.ValidateScoringModelVersionUseCase;
 import java.time.Clock;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
@@ -22,11 +23,13 @@ public class ScoringModelVersionService implements ScoringModelVersionUseCase {
     private final ScoringModelVersionRepository versions;
     private final TransactionRunner transactions;
     private final Clock clock;
+    private final ValidateScoringModelVersionUseCase validation;
 
     public ScoringModelVersionService(ScoringModelVersionRepository versions,
-                                      TransactionRunner transactions, Clock clock) {
+                                      TransactionRunner transactions, Clock clock, ValidateScoringModelVersionUseCase validation) {
         this.versions = Objects.requireNonNull(versions, "ScoringModelVersionRepository không được null");
         this.transactions = Objects.requireNonNull(transactions, "TransactionRunner không được null");
+        this.validation = Objects.requireNonNull(validation);
         this.clock = Objects.requireNonNull(clock, "Clock không được null");
     }
 
@@ -84,6 +87,28 @@ public class ScoringModelVersionService implements ScoringModelVersionUseCase {
                 throw new ScoringModelVersionCodeAlreadyExistsException(updated.getVersionCode());
             }
             return ScoringModelVersionResponse.from(versions.save(updated));
+        });
+    }
+
+    @Override
+    public ScoringModelVersionResponse publish(Long id) {
+        requireValidId(id);
+        return transactions.required(() -> {
+            var current = versions.findByIdForUpdate(id)
+                    .orElseThrow(() -> new ScoringModelVersionNotFoundException(id));
+            if (current.getStatus() == ScoringModelVersionStatus.PUBLISHED) {
+                return ScoringModelVersionResponse.from(current);
+            }
+            if (current.getStatus() != ScoringModelVersionStatus.DRAFT) {
+                throw new ScoringModelVersionNotEditableException(id);
+            }
+            if (!validation.validate(id).valid()) {
+                throw new IllegalArgumentException("Cấu hình chưa hợp lệ. Hãy kiểm tra cấu hình trước khi công bố.");
+            }
+            var published = new ScoringModelVersion(id, current.getVersionCode(), current.getName(),
+                    ScoringModelVersionStatus.PUBLISHED, current.getDescription(), current.getCreatedAt(),
+                    LocalDateTime.now(clock).truncatedTo(ChronoUnit.MICROS));
+            return ScoringModelVersionResponse.from(versions.save(published));
         });
     }
 

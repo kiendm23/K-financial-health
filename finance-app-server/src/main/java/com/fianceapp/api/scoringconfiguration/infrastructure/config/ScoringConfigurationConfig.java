@@ -57,8 +57,8 @@ public class ScoringConfigurationConfig {
 
     @Bean
     public ScoringModelVersionUseCase scoringModelVersionUseCase(ScoringModelVersionRepository versions,
-                                                                TransactionRunner transactions, Clock clock) {
-        return new ScoringModelVersionService(versions, transactions, clock);
+                                                                TransactionRunner transactions, Clock clock, ValidateScoringModelVersionUseCase validation) {
+        return new ScoringModelVersionService(versions, transactions, clock, validation);
     }
 
     @Bean

@@ -23,7 +23,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/scoring-model-versions/{modelVersionId}/model-criteria/{modelCriterionId}/model-indicators")
-@PreAuthorize("hasRole('ADMIN')")
+@PreAuthorize("hasAnyRole('ADMIN', 'MODERATOR')")
 public class ModelIndicatorController {
     private final ModelIndicatorUseCase configurations;
 
