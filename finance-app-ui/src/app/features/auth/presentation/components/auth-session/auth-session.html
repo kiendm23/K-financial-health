@@ -11,7 +11,7 @@
     </div>
     <div>
       <dt>Vai trò</dt>
-      <dd>{{ user().role === 'ROLE_ADMIN' ? 'Quản trị viên' : 'Người dùng' }}</dd>
+      <dd>{{ user().role === 'ROLE_ADMIN' ? 'Quản trị viên' : user().role === 'ROLE_MODERATOR' ? 'Điều hành viên' : 'Người dùng' }}</dd>
     </div>
   </dl>
   @if (error(); as message) {

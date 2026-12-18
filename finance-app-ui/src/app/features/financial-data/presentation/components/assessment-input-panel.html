@@ -1,0 +1,118 @@
+<div class="assessment-page" [class.reserve-page]="mode() === 'reserve'" [attr.aria-busy]="busy()">
+  @if (mode() === 'assessment') {
+    <header>
+      <h1>Đánh giá sức khỏe tài chính</h1>
+      <p>Chọn kỳ dữ liệu, kiểm tra và xác nhận số liệu của bạn.</p>
+    </header>
+    <section class="card padded" aria-labelledby="period-title">
+      <h2 id="period-title">Kỳ đánh giá</h2>
+      <form #period="ngForm" (ngSubmit)="create()">
+        <div class="fields">
+          <label>Từ tháng<input type="month" required name="start" [(ngModel)]="start" [disabled]="busy()"></label>
+          <label>Đến tháng<input type="month" required name="end" [(ngModel)]="end" [min]="start" [disabled]="busy()"></label>
+        </div>
+        <div class="form-footer">
+          <p>{{ periodMonths() ? 'Kỳ đã chọn: ' + periodMonths() + ' tháng.' : 'Chọn khoảng thời gian bạn muốn đánh giá.' }}</p>
+          <button class="button primary" [disabled]="busy() || period.invalid || !periodMonths()">Tạo kỳ đánh giá</button>
+        </div>
+      </form>
+    </section>
+
+  <section class="card padded selector" aria-label="Chọn kỳ đã tạo">
+    <label>Kỳ đã tạo
+      <div class="select-wrap">
+        <select #pick [value]="selectedId()" (change)="select(pick.value)" [disabled]="busy() || !history().length">
+          <option value="" disabled>Chọn kỳ đánh giá</option>
+          @if (selectedId() && !selectionOnPage()) {
+            <option [value]="selectedId()">Kỳ #{{ selectedId() }}</option>
+          }
+          @for (a of history(); track a.id) {
+            <option [value]="a.id">{{ date(a.periodStart) }} – {{ date(a.periodEnd) }} · #{{ a.id }}</option>
+          }
+        </select>
+        <app-finance-icon name="chevron" />
+      </div>
+    </label>
+    <button class="button" type="button" [disabled]="busy()" (click)="refresh()">Làm mới</button>
+    @if (pages() > 1) {
+      <div class="pagination">
+        <button class="button" type="button" [disabled]="busy() || !page()" (click)="changePage(page()-1)" aria-label="Trang kỳ trước">←</button>
+        <span>{{ page()+1 }}/{{ pages() }}</span>
+        <button class="button" type="button" [disabled]="busy() || page()+1 >= pages()" (click)="changePage(page()+1)" aria-label="Trang kỳ sau">→</button>
+      </div>
+    }
+  </section>
+  }
+  @if (busy()) { <p class="muted" role="status">Đang cập nhật dữ liệu…</p> }
+  @if (error()) { <div class="message error" role="alert">{{ error() }}</div> }
+  @if (notice()) { <div class="message success" role="status">{{ notice() }}</div> }
+
+  @if (mode() === 'reserve') {
+    <app-reserve-balance-panel
+      [row]="inputs()" [periods]="history()" [selectedId]="selectedId()"
+      [page]="page()" [pages]="pages()" [busy]="busy()"
+      (choosePeriod)="select($event)" (pageChange)="changePage($event)"
+      (reload)="refresh()" (save)="saveReserve($event)" />
+  } @else {
+    @if (inputs(); as row) {
+      <section class="card" aria-labelledby="checks-title">
+        <div class="section-heading padded">
+          <div><h2 id="checks-title">Kiểm tra dữ liệu</h2><p>{{ date(row.assessment.periodStart) }} – {{ date(row.assessment.periodEnd) }}</p></div>
+          <span class="badge" [class.warning]="missing(row) > 0">{{ missing(row) ? 'Cần bổ sung ' + missing(row) + ' mục' : 'Đã xác nhận dữ liệu' }}</span>
+        </div>
+        @for (check of checks(row); track check.tab) {
+          <div class="check-row">
+            <span class="check-icon" [class.warning]="!check.ready" aria-hidden="true">{{ check.ready ? '✓' : '!' }}</span>
+            <div><h3>{{ check.label }}</h3><p>{{ check.detail }}</p></div>
+            @if (!check.ready && row.inputRevision) {
+              <a class="button small" routerLink="/app/financial-data" [queryParams]="{tab: check.tab, assessmentId: row.assessment.id}">Bổ sung</a>
+            }
+          </div>
+        }
+      </section>
+      @if (row.validation; as validation) {
+        @if (validation.errors.length) {
+          <div class="message warning" role="status">
+            <strong>Dữ liệu cần kiểm tra</strong>
+            <ul>@for (issue of validation.errors; track $index) { <li>{{ issue.message }}</li> }</ul>
+          </div>
+        }
+      }
+      <details class="card" open>
+        <summary>Thu – chi theo tháng <span class="muted">Xem và xác nhận số liệu</span></summary>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Tháng</th><th>Tổng thu</th><th>Tổng chi</th><th>Chi thiết yếu</th><th>Xác nhận</th></tr></thead>
+          <tbody>@for (m of row.monthlyInputs; track m.monthStart) {
+            <tr><td>{{ month(m.monthStart) }}</td><td>{{ money(m.incomeAmount) }}</td><td>{{ money(m.expenseAmount) }}</td><td>{{ m.essentialExpenseAmount === null ? 'Chưa phân loại đủ' : money(m.essentialExpenseAmount) }}</td>
+              <td>@if (row.inputRevision) { <button type="button" class="button small" [disabled]="busy()" (click)="confirm(row,m)">{{ m.confirmed ? 'Bỏ xác nhận' : 'Xác nhận số liệu' }}</button> } @else { Đã xác nhận }</td></tr>
+          }</tbody>
+        </table></div>
+      </details>
+      <details class="card">
+        <summary>Khoản phải thanh toán <span class="muted">{{ row.bills.length }} khoản đến hạn trong kỳ</span></summary>
+        <ul class="bill-list">@for (b of row.bills; track b.sourceBillId) {
+          <li><strong>{{ b.billName }}</strong><p>Hạn {{ date(b.dueDate) }} · {{ b.paymentStatus === 'FULLY_PAID' ? 'Đã trả đủ' : b.paymentStatus === 'NOT_FULLY_PAID' ? 'Chưa trả đủ' : 'Chưa rõ tình trạng' }} @if (b.fullyPaidAt) { · Ngày trả đủ {{ date(b.fullyPaidAt) }} }</p></li>
+        } @empty { <li>Chưa có khoản đến hạn trong kỳ.</li> }</ul>
+      </details>
+      @if (row.inputRevision) {
+        <label class="checkbox"><input type="checkbox" [(ngModel)]="billsComplete" [disabled]="busy()"> Tôi đã nhập đầy đủ khoản phải thanh toán đến hạn trong kỳ.</label>
+        <div class="actions start">
+          @if (missing(row)) {
+            <a class="button" routerLink="/app/financial-data" [queryParams]="{tab: missingTab(row), assessmentId: row.assessment.id}">Bổ sung dữ liệu còn thiếu <span aria-hidden="true">→</span></a>
+          }
+          <button type="button" class="button primary" [disabled]="busy() || !row.validation?.valid || !billsComplete" (click)="capture(row)">Chốt dữ liệu đầu vào</button>
+          <button type="button" class="button">Bắt đầu đánh giá</button>
+        </div>
+      } @else {
+        <div class="message success">Đã chốt dữ liệu đầu vào. @if (row.assessment.dataCutoffAt) { Thời điểm chốt: {{ row.assessment.dataCutoffAt }} }</div>
+        <button type="button" class="button primary">Bắt đầu đánh giá</button>
+      }
+  } @else if (!busy() && !error() && !history().length) {
+    <section class="card padded empty">
+      <app-finance-icon name="data" />
+      <h2>Chưa có kỳ đánh giá</h2>
+      <p>Chọn tháng bắt đầu và kết thúc để tạo kỳ đầu tiên.</p>
+    </section>
+  }
+  }
+</div>

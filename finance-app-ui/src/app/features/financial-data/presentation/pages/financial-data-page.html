@@ -5,6 +5,13 @@
       <p>Ghi lại thu – chi hằng ngày và theo dõi dữ liệu của bạn.</p>
     </div>
     <div class="heading-actions">
+      @if (data.kind() === 'fund') {
+        <button type="button" class="button"><app-finance-icon name="upload" />Tải lên CSV</button>
+        <button type="button" class="button primary" (click)="reservePanel()?.openReserveEditor()">
+          <app-finance-icon name="plus" />Cập nhật số dư
+        </button>
+      }
+      @if (data.kind() !== 'fund') {
       @if (data.serverActive()) {
         <button
           class="button"
@@ -19,6 +26,7 @@
       <button type="button" class="button primary" (click)="add()" [disabled]="data.saving()">
         <app-finance-icon name="plus" />{{ activeTab().add }}
       </button>
+      }
     </div>
   </header>
   <nav class="tabs" aria-label="Loại dữ liệu tài chính">
@@ -34,6 +42,9 @@
       </button>
     }
   </nav>
+  @if (data.kind() === 'fund') {
+    <app-assessment-input-panel mode="reserve" />
+  } @else {
   <section class="stats" aria-label="Tổng hợp dữ liệu">
     @for (stat of data.stats(); track stat.label) {
       <article>
@@ -228,5 +239,6 @@
       (submitted)="save($event)"
       (cancelled)="cancelEditor()"
     />
+  }
   }
 </div>

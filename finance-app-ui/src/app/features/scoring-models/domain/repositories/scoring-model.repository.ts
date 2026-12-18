@@ -14,6 +14,7 @@ export abstract class ScoringModelRepository {
   abstract validateVersion(id: number): Promise<ModelValidationReport>;
   abstract listVersions(status: ModelVersionStatus | null): Promise<readonly ModelVersion[]>;
   abstract getVersion(id: number): Promise<ModelVersion>;
+  abstract publishVersion(id: number): Promise<ModelVersion>;
   abstract createVersion(input: ModelVersionInput): Promise<ModelVersion>;
   abstract updateVersion(id: number, input: ModelVersionInput): Promise<ModelVersion>;
   abstract listCriteria(versionId: number): Promise<readonly ModelCriterion[]>;

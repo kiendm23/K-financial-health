@@ -7,7 +7,7 @@
   <nav aria-label="Điều hướng chính">
     @for (item of items; track item.label) {
       @if (item.ready) {
-        <a routerLink="/app/financial-data" routerLinkActive="active" ariaCurrentWhenActive="page">
+        <a [routerLink]="item.path" routerLinkActive="active" ariaCurrentWhenActive="page">
           <app-finance-icon [name]="item.icon" /><span>{{ item.label }}</span>
         </a>
       } @else {
@@ -18,7 +18,7 @@
     }
   </nav>
   <div class="sidebar-bottom">
-    @if (auth.user()?.role === 'ROLE_ADMIN') {
+    @if (auth.user()?.role === 'ROLE_ADMIN' || auth.user()?.role === 'ROLE_MODERATOR') {
       <a class="admin-link" routerLink="/admin/criteria">Cấu hình mô hình</a>
     }
     @if (error(); as message) {

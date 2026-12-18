@@ -81,6 +81,9 @@ export class ScoringModelUseCases {
       throw new ScoringModelError('VALIDATION_ERROR', 'ID phiên bản kiểm tra không hợp lệ.');
     return this.repository.validateVersion(id);
   }
+  publishVersion(id: number) {
+    return this.repository.publishVersion(id);
+  }
   createVersion(input: ModelVersionInput) {
     return this.repository.createVersion(normalizeVersionInput(input));
   }

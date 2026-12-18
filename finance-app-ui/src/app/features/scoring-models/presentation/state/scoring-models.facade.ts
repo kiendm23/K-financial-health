@@ -323,6 +323,14 @@ export class ScoringModelsFacade implements OnDestroy {
     else this.indicatorCatalogFailure.set(this.failure(catalog.reason));
     this.selectionBusy.set(false);
   }
+  async publishVersion(): Promise<boolean> {
+    const version = this.version();
+    if (!version) return false;
+    const published = await this.mutate(() => this.useCases.publishVersion(version.id),
+      item => this.versionState.set(item), 'Đã công bố phiên bản để áp dụng cho các kỳ mới.');
+    if (published) await this.loadVersions(null);
+    return published;
+  }
   async saveVersion(input: ModelVersionInput): Promise<boolean> {
     const v = this.version();
     return (

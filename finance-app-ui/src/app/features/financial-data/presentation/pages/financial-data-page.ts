@@ -7,6 +7,7 @@ import {
   inject,
   Injector,
   signal,
+  viewChild,
 } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { Router } from '@angular/router';
@@ -14,6 +15,7 @@ import { AuthFacade } from '../../../auth/presentation/state/auth.facade';
 import { FinancialTransactionDetail } from '../components/financial-transaction-detail';
 import { FinancialListPagination } from '../components/financial-list-pagination';
 import { BillDetail } from '../components/bill-detail';
+import { AssessmentInputPanel } from '../components/assessment-input-panel';
 import { BillStatusFilter } from '../components/bill-status-filter';
 import { PaymentStatus } from '../../domain/financial-entry';
 import { FinancialEntry, FinancialEntryInput, FinancialKind } from '../../domain/financial-entry';
@@ -28,31 +30,25 @@ const TABS: readonly { kind: FinancialKind; label: string; add: string; hint: st
     kind: 'income',
     label: 'Thu nhập',
     add: 'Thêm khoản thu',
-    hint: 'Ghi mọi khoản tiền bạn nhận được. Chuyển tiền giữa các tài khoản của chính bạn không tính là thu nhập.',
+    hint: 'Ghi mọi khoản tiền bạn nhận được.',
   },
   {
     kind: 'expense',
     label: 'Chi tiêu',
     add: 'Thêm khoản chi',
-    hint: 'Chọn khoản chi là thiết yếu (ăn uống, tiền nhà, điện nước…) hay không thiết yếu. Chuyển khoản nội bộ không tính là chi.',
-  },
-  {
-    kind: 'transfer',
-    label: 'Chuyển nội bộ',
-    add: 'Thêm chuyển khoản',
-    hint: 'Chuyển tiền giữa các tài khoản của chính bạn. Số tiền này được ghi riêng, không tính vào tổng thu nhập hoặc chi tiêu.',
-  },
-  {
-    kind: 'fund',
-    label: 'Quỹ dự phòng',
-    add: 'Cập nhật số dư',
-    hint: 'Ghi số tiền dự phòng có thể sử dụng tại ngày xác nhận. Mỗi lần cập nhật là một số dư, không phải một khoản thu mới.',
+    hint: 'Chọn khoản chi là thiết yếu (ăn uống, tiền nhà, điện nước…) hay không thiết yếu.',
   },
   {
     kind: 'bills',
     label: 'Khoản phải thanh toán',
     add: 'Thêm khoản',
     hint: 'Ghi số tiền phải trả, ngày đến hạn và tình trạng trả đủ. Ngày trả đủ là ngày hoàn tất toàn bộ khoản thanh toán.',
+  },
+  {
+    kind: 'fund',
+    label: 'Quỹ dự phòng',
+    add: 'Cập nhật số dư',
+    hint: 'Ghi số tiền dự phòng có thể sử dụng tại ngày xác nhận. Mỗi lần cập nhật là một số dư, không phải một khoản thu mới.',
   },
 ];
 @Component({
@@ -64,6 +60,7 @@ const TABS: readonly { kind: FinancialKind; label: string; add: string; hint: st
     FinancialTransactionDetail,
     FinancialListPagination,
     BillDetail,
+    AssessmentInputPanel,
     BillStatusFilter,
   ],
   providers: FINANCIAL_DATA_PROVIDERS,
@@ -71,6 +68,7 @@ const TABS: readonly { kind: FinancialKind; label: string; add: string; hint: st
   styleUrl: './financial-data-page.scss',
 })
 export class FinancialDataPage {
+  protected readonly reservePanel = viewChild(AssessmentInputPanel);
   protected readonly data = inject(FinancialDataFacade);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
@@ -114,6 +112,7 @@ export class FinancialDataPage {
   protected selectTab(kind: FinancialKind): void {
     if (this.data.saving() || this.data.kind() === kind) return;
     this.data.kind.set(kind);
+    void this.router.navigate([], { queryParams: { tab: kind }, queryParamsHandling: 'merge', replaceUrl: true });
     this.data.closeEditor();
     this.data.pageIndex.set(0);
     this.data.closeDetail();

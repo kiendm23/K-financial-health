@@ -324,7 +324,9 @@ export class FinancialDataFacade implements OnDestroy {
             ? 'income'
             : row.transactionType === 'EXPENSE'
               ? 'expense'
-              : 'transfer',
+              : this.kind() === 'income'
+                ? 'income'
+                : 'expense',
         );
         this.search.set('');
         this.closeDetail();

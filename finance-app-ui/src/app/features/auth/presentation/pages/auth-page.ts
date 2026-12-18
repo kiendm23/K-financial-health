@@ -164,7 +164,7 @@ export class AuthPage implements OnInit {
   }
 
   private async redirectAfterAuthentication(): Promise<void> {
-    if (this.auth.user()?.role === 'ROLE_ADMIN') {
+    if (['ROLE_ADMIN', 'ROLE_MODERATOR'].includes(this.auth.user()?.role ?? '')) {
       await this.router.navigate(['/admin/criteria'], { replaceUrl: true });
     } else if (this.auth.user()) {
       await this.router.navigate(['/app/financial-data'], { replaceUrl: true });

@@ -21,10 +21,10 @@ export class UserLayout {
       .join('')
       .toLocaleUpperCase('vi'),
   );
-  protected readonly items: readonly { label: string; icon: FinanceIconName; ready: boolean }[] = [
+  protected readonly items: readonly { label: string; icon: FinanceIconName; ready: boolean; path?: string }[] = [
     { label: 'Tổng quan', icon: 'home', ready: false },
-    { label: 'Dữ liệu tài chính', icon: 'data', ready: true },
-    { label: 'Đánh giá', icon: 'check', ready: false },
+    { label: 'Dữ liệu tài chính', icon: 'data', ready: true, path: '/app/financial-data' },
+    { label: 'Đánh giá', icon: 'check', ready: true, path: '/app/assessment' },
     { label: 'Kết quả', icon: 'chart', ready: false },
     { label: 'Lịch sử', icon: 'history', ready: false },
   ];

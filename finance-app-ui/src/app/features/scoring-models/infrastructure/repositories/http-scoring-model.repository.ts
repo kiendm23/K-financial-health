@@ -75,6 +75,11 @@ export class HttpScoringModelRepository extends ScoringModelRepository {
       ),
     );
   }
+  override publishVersion(id: number) {
+    return this.request(firstValueFrom(this.http.put<ModelVersion>(
+      this.url + '/' + encodeURIComponent(id) + '/publication', {}, this.options,
+    )));
+  }
   override createVersion(input: ModelVersionInput) {
     const body = {
       versionCode: input.versionCode,
