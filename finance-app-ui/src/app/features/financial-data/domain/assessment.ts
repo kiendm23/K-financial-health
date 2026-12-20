@@ -1,4 +1,4 @@
-export interface Assessment { id: string; periodStart: string; periodEnd: string; dataCutoffAt?: string; }
+export interface Assessment { id: string; periodStart: string; periodEnd: string; dataCutoffAt?: string; status?: string; }
 export interface AssessmentMonth {
   monthStart: string; incomeAmount: string; expenseAmount: string;
   essentialExpenseAmount: string | null; confirmed: boolean;
@@ -14,11 +14,37 @@ export interface AssessmentInputs {
   inputRevision?: string;
 }
 export interface AssessmentPage { content: Assessment[]; totalPages: string; }
+export interface AssessmentScoringResult {
+  assessmentId: string;
+  completedAt: string;
+  totalScore: string;
+  criteria: CriterionScoringResult[];
+}
+export interface CriterionScoringResult {
+  modelCriterionId: string;
+  code: string;
+  name: string;
+  score: string;
+  weightUsed: string;
+  weightedScore: string;
+  indicators: IndicatorScoringResult[];
+}
+export interface IndicatorScoringResult {
+  modelIndicatorId: string;
+  code: string;
+  name: string;
+  unit: string;
+  numericValue: string;
+  normalizedScore: string;
+}
 export abstract class AssessmentRepository {
-  abstract list(page: number): Promise<AssessmentPage>;
+  abstract list(page: number, status?: string): Promise<AssessmentPage>;
+  abstract detail(id: string): Promise<Assessment>;
   abstract inputs(id: string): Promise<AssessmentInputs>;
   abstract create(start: string, end: string): Promise<Assessment>;
   abstract saveReserve(id: string, amount: string, date: string): Promise<void>;
   abstract confirmMonth(id: string, month: AssessmentMonth): Promise<void>;
   abstract capture(id: string, revision: string): Promise<AssessmentInputs>;
+  abstract score(id: string): Promise<AssessmentScoringResult>;
+  abstract scoreResult(id: string): Promise<AssessmentScoringResult>;
 }

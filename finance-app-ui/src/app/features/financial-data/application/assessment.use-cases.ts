@@ -5,7 +5,8 @@ import { moneyMinor } from '../domain/money';
 @Injectable()
 export class AssessmentUseCases {
   private readonly repository = inject(AssessmentRepository);
-  list(page: number) { return this.repository.list(page); }
+  list(page: number, status?: string) { return this.repository.list(page, status); }
+  detail(id: string) { return this.repository.detail(id); }
   inputs(id: string) { return this.repository.inputs(id); }
   create(startMonth: string, endMonth: string) {
     if (!/^\d{4}-\d{2}$/.test(startMonth) || !/^\d{4}-\d{2}$/.test(endMonth) || startMonth > endMonth)
@@ -24,4 +25,6 @@ export class AssessmentUseCases {
   }
   confirmMonth(id: string, month: AssessmentMonth) { return this.repository.confirmMonth(id, month); }
   capture(id: string, revision: string) { return this.repository.capture(id, revision); }
+  score(id: string) { return this.repository.score(id); }
+  scoreResult(id: string) { return this.repository.scoreResult(id); }
 }

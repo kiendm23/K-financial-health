@@ -40,4 +40,6 @@ th { background: #f6f7f9; color: #617086; font-weight: 500; }
 .checkbox { display: flex; align-items: center; gap: 10px; line-height: 1.6; }
 .checkbox input { width: 18px; height: 18px; padding: 0; accent-color: #0f766e; flex-shrink: 0; }
 .empty { text-align: center; padding: 36px; }
-.empty .button { margin-top: 20px; }
+.score-total { color: #0f625c; font-size: 26px; font-weight: 700; white-space: nowrap; }
+.score-total small { color: #617086; font-size: 13px; font-weight: 500; }
+.score-details { border-top: 1px solid #edf0f4; }

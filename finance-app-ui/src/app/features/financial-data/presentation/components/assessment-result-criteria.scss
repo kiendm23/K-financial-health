@@ -1,0 +1,13 @@
+:host { display: block; }
+.criteria { padding: 26px 28px; background: white; border: 1px solid #e0e5ec; border-radius: 16px; box-shadow: 0 1px 2px #0f172a08; }
+header { margin-bottom: 14px; }
+h2 { margin: 0; font-size: 16px; font-weight: 600; }
+.criterion-list { margin: 0; padding: 0; list-style: none; }
+.criterion-row { display: flex; align-items: center; gap: 16px; padding: 20px 0; border-bottom: 1px solid #edf0f4; }
+.criterion-name { flex: 1; }
+.criterion-name strong { font-weight: 500; font-size: 14px; }
+.contribution { display: flex; align-items: baseline; gap: 10px; white-space: nowrap; }
+.contribution strong, footer span strong { font-size: 21px; font-weight: 600; }
+.contribution > span, footer > span { font-size: 12px; color: #617086; }
+footer { display: flex; justify-content: space-between; align-items: baseline; padding-top: 22px; font-size: 14px; }
+footer span strong { color: #0f766e; margin-right: 10px; }

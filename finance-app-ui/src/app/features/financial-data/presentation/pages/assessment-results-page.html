@@ -1,0 +1,47 @@
+<div class="page" [attr.aria-busy]="state.loading()">
+  <header class="page-heading">
+    <div><h1>Kết quả đánh giá</h1>
+      @if (state.assessment(); as assessment) {
+        <p>Kỳ {{ date(assessment.periodStart) }} – {{ date(assessment.periodEnd) }}@if (state.result(); as result) { · đánh giá lúc {{ result.completedAt | date:'HH:mm:ss - dd/MM/yyyy' }} }</p>
+      } @else { <p>Theo dõi điểm sức khỏe tài chính qua các kỳ đã đánh giá.</p> }
+    </div>
+    <a class="button primary" routerLink="/app/assessment">Đánh giá lại</a>
+  </header>
+  <section class="period-picker" aria-label="Chọn kết quả đánh giá">
+    <label>Kỳ đánh giá
+      <div class="select-wrap">
+        <select #period [value]="state.selectedId()" (change)="select(period.value)" [disabled]="state.listLoading()">
+          <option value="" disabled>Chọn kỳ đã hoàn thành</option>
+          @if (state.selectedId() && !selectionOnPage()) {
+            <option [value]="state.selectedId()">
+              @if (state.assessment(); as selected) { {{ date(selected.periodStart) }} – {{ date(selected.periodEnd) }} } @else { Kỳ đang chọn }
+            </option>
+          }
+          @for (item of state.periods(); track item.id) { <option [value]="item.id">{{ date(item.periodStart) }} – {{ date(item.periodEnd) }}</option> }
+        </select><app-finance-icon name="chevron" />
+      </div>
+    </label>
+    @if (state.pages() > 1) {
+      <div class="pagination">
+        <button class="button" type="button" [disabled]="state.listLoading() || !state.page()" (click)="state.loadPage(state.page()-1)" aria-label="Trang kỳ trước">←</button>
+        <span>{{ state.page()+1 }}/{{ state.pages() }}</span>
+        <button class="button" type="button" [disabled]="state.listLoading() || state.page()+1 >= state.pages()" (click)="state.loadPage(state.page()+1)" aria-label="Trang kỳ sau">→</button>
+      </div>
+    }
+    <button type="button" class="button" [disabled]="state.loading() || state.listLoading()" (click)="state.refresh()">Làm mới</button>
+  </section>
+  @if (state.listError()) { <p class="message error" role="alert">{{ state.listError() }}</p> }
+  @if (state.loading()) { <div class="loading" role="status"><span></span>Đang tải kết quả đánh giá…</div> }
+  @if (state.error()) { <div class="message error" role="alert">{{ state.error() }}</div> }
+  @if (state.result(); as result) {
+    <app-assessment-result-summary [result]="result" [assessment]="state.assessment()" />
+    <app-assessment-result-criteria [result]="result" />
+  } @else if (!state.loading() && !state.error() && !state.listError()) {
+    <section class="empty">
+      <span class="empty-icon"><app-finance-icon name="chart" /></span>
+      <h2>{{ state.noScore() ? 'Kỳ này chưa có kết quả' : 'Chưa có kết quả đánh giá' }}</h2>
+      <p>{{ state.noScore() ? 'Hoàn thành bước đánh giá để xem điểm của kỳ đã chọn.' : 'Tạo kỳ, xác nhận dữ liệu và bắt đầu đánh giá sức khỏe tài chính của bạn.' }}</p>
+      <a class="button primary" routerLink="/app/assessment" [queryParams]="state.noScore() ? {assessmentId: state.selectedId()} : {}">{{ state.noScore() ? 'Tiếp tục đánh giá' : 'Tạo kỳ đánh giá' }}</a>
+    </section>
+  }
+</div>

@@ -101,11 +101,16 @@
             <a class="button" routerLink="/app/financial-data" [queryParams]="{tab: missingTab(row), assessmentId: row.assessment.id}">Bổ sung dữ liệu còn thiếu <span aria-hidden="true">→</span></a>
           }
           <button type="button" class="button primary" [disabled]="busy() || !row.validation?.valid || !billsComplete" (click)="capture(row)">Chốt dữ liệu đầu vào</button>
-          <button type="button" class="button">Bắt đầu đánh giá</button>
         </div>
       } @else {
-        <div class="message success">Đã chốt dữ liệu đầu vào. @if (row.assessment.dataCutoffAt) { Thời điểm chốt: {{ row.assessment.dataCutoffAt }} }</div>
-        <button type="button" class="button primary">Bắt đầu đánh giá</button>
+        <div class="message success">Đã chốt dữ liệu đầu vào. @if (row.assessment.dataCutoffAt) { Thời điểm chốt: {{ row.assessment.dataCutoffAt | date:'HH:mm:ss - dd/MM/yyyy' }} }</div>
+        <div class="actions start">
+          @if (row.assessment.status === 'COMPLETED') {
+            <a class="button primary" routerLink="/app/results" [queryParams]="{assessmentId: row.assessment.id}">Xem kết quả</a>
+          } @else {
+            <button type="button" class="button primary" [disabled]="busy()" (click)="startScoring(row)">Bắt đầu đánh giá</button>
+          }
+        </div>
       }
   } @else if (!busy() && !error() && !history().length) {
     <section class="card padded empty">

@@ -1,0 +1,19 @@
+<section class="summary" aria-label="Tổng quan kết quả đánh giá">
+  <div class="gauge" role="img" [attr.aria-label]="'Điểm tổng ' + number(result().totalScore) + ' trên 100'">
+    <svg viewBox="0 0 200 200" aria-hidden="true">
+      <circle class="track" cx="100" cy="100" r="84" />
+      <circle class="progress" cx="100" cy="100" r="84" pathLength="100" [attr.stroke-dasharray]="progress() + ' ' + (100-progress())" />
+    </svg>
+    <div class="gauge-label"><strong>{{ number(result().totalScore) }}</strong><span>/ 100</span></div>
+  </div>
+  <div class="score-heading">
+    <p>Chỉ số sức khỏe tài chính</p>
+    <h2>Điểm tổng</h2>
+    <span class="badge">Đã hoàn thành</span>
+  </div>
+  <div class="highlights">
+    <article><p>Điểm tiêu chí cao nhất</p><strong>{{ highest() }}</strong></article>
+    <article class="lower"><p>Điểm tiêu chí thấp nhất</p><strong>{{ lowest() }}</strong></article>
+    <article><p>Kỳ đánh giá</p><strong>{{ date(assessment()?.periodStart ?? null) }}</strong><span>đến {{ date(assessment()?.periodEnd ?? null) }}</span></article>
+  </div>
+</section>

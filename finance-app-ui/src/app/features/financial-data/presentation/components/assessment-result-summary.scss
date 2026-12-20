@@ -1,0 +1,20 @@
+:host { display: block; }
+.summary { padding: 30px; display: flex; align-items: center; gap: 28px; border: 1px solid #e0e5ec; border-radius: 16px; background: white; box-shadow: 0 1px 2px #0f172a08; }
+.gauge { position: relative; width: 180px; height: 180px; flex-shrink: 0; }
+svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+circle { fill: none; stroke-width: 16; }
+.track { stroke: #e5f4f1; }
+.progress { stroke: #0f766e; stroke-linecap: round; }
+.gauge-label { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; }
+.gauge-label strong { font-size: 33px; font-weight: 700; letter-spacing: -1px; }
+.gauge-label span { font-size: 14px; color: #617086; }
+.score-heading { min-width: 180px; }
+p { margin: 0; color: #617086; font-size: 12px; line-height: 1.6; }
+.score-heading p { font-size: 13px; }
+h2 { margin: 10px 0 12px; font-size: 28px; letter-spacing: -.5px; }
+.badge { display: inline-block; padding: 5px 12px; border-radius: 20px; background: #e5f4f1; color: #0f766e; font-size: 12px; font-weight: 500; }
+.highlights { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; flex: 1; }
+article { padding: 16px; border-radius: 12px; background: #f6f7f9; min-width: 0; }
+article strong { display: block; margin-top: 8px; font-size: 13px; line-height: 1.7; overflow-wrap: anywhere; }
+article span { display: block; margin-top: 4px; color: #617086; font-size: 12px; }
+.lower { background: #fff7e7; }

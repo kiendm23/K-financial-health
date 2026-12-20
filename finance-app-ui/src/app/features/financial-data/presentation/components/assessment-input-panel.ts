@@ -1,4 +1,5 @@
 import { Component, DestroyRef, inject, input, signal, viewChild } from '@angular/core';
+import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -13,7 +14,7 @@ import { ReserveBalanceDraft, ReserveBalancePanel } from './reserve-balance-pane
 
 @Component({
   selector: 'app-assessment-input-panel',
-  imports: [FormsModule, RouterLink, FinanceIcon, ReserveBalancePanel],
+  imports: [FormsModule, RouterLink, FinanceIcon, ReserveBalancePanel, DatePipe],
   providers: [AssessmentUseCases, { provide: AssessmentRepository, useClass: HttpAssessmentRepository }],
   templateUrl: './assessment-input-panel.html',
   styleUrl: './assessment-input-panel.scss',
@@ -101,7 +102,9 @@ export class AssessmentInputPanel {
   private async load(id: string) {
     this.inputs.set(null);
     await this.remember(id);
-    if (!this.destroy.destroyed) this.display(await this.useCases.inputs(id));
+    if (this.destroy.destroyed) return;
+    const row = await this.useCases.inputs(id);
+    this.display(row);
   }
   create() {
     return this.run(async () => {
@@ -139,6 +142,14 @@ export class AssessmentInputPanel {
       const value = await this.useCases.capture(row.assessment.id, row.inputRevision!);
       this.display(value);
       if (!this.destroy.destroyed) this.notice.set('Đã chốt dữ liệu đầu vào.');
+    });
+  }
+  startScoring(row: AssessmentInputs) {
+    if (row.inputRevision) return;
+    return this.run(async () => {
+      if (row.assessment.status !== 'COMPLETED') await this.useCases.score(row.assessment.id);
+      if (!this.destroy.destroyed)
+        await this.router.navigate(['/app/results'], { queryParams: { assessmentId: row.assessment.id } });
     });
   }
   checks(row: AssessmentInputs) {

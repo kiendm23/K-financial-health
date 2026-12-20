@@ -1,0 +1,12 @@
+<section class="criteria" aria-labelledby="criteria-title">
+  <header><h2 id="criteria-title">Điểm từng tiêu chí</h2></header>
+  <ul class="criterion-list">
+    @for (criterion of result().criteria; track criterion.modelCriterionId) {
+      <li class="criterion-row">
+        <span class="criterion-name"><strong>{{ criterion.name }}</strong></span>
+        <span class="contribution"><strong>{{ number(criterion.weightedScore) }}</strong><span>điểm</span></span>
+      </li>
+    }
+  </ul>
+  <footer><strong>Tổng điểm</strong><span><strong>{{ number(result().totalScore) }}</strong> điểm</span></footer>
+</section>
