@@ -1,0 +1,25 @@
+<button class="trigger" [class.active]="open()" type="button" [id]="inputId()" [disabled]="disabled()"
+  [attr.aria-label]="label() + (display() ? ': ' + display() : '')" aria-haspopup="dialog"
+  [attr.aria-expanded]="open()" [attr.aria-controls]="open() ? inputId() + '-panel' : null" (click)="toggle()">
+  <span [class.placeholder]="!display()">{{ display() || 'Chọn tháng' }}</span><app-finance-icon name="chevron" />
+</button>
+@if (open()) {
+  <div class="popover" [class.above]="above()" [id]="inputId() + '-panel'" role="dialog" [attr.aria-label]="label()">
+    <div class="year-nav">
+      <button type="button" class="year-back" aria-label="Năm trước" [disabled]="!canYear(year()-1)" (click)="moveYear(-1)"><app-finance-icon name="chevron" /></button>
+      <label class="year-label">Năm<input #yearInput type="number" aria-label="Năm" min="1000" max="9999" [value]="year()" (change)="changeYear(yearInput)" (keydown.enter)="$event.preventDefault(); changeYear(yearInput)"></label>
+      <button type="button" class="year-next" aria-label="Năm sau" [disabled]="!canYear(year()+1)" (click)="moveYear(1)"><app-finance-icon name="chevron" /></button>
+    </div>
+    <div class="months" role="group" aria-label="Tháng trong năm" (keydown)="gridKey($event)">
+      @for (month of months; track month) {
+        <button type="button" [attr.data-month]="month" [class.selected]="selected(month)" [attr.aria-pressed]="selected(month)"
+          [attr.aria-label]="'Tháng ' + month + ' năm ' + year()" [tabIndex]="focusMonth() === month-1 ? 0 : -1"
+          [disabled]="!allowed(monthValue(month))" (focus)="focusMonth.set(month-1)" (click)="choose(month)">Tháng {{ month }}</button>
+      }
+    </div>
+    <div class="picker-footer">
+      <button type="button" (click)="clear()">Xóa lựa chọn</button>
+      <button type="button" [disabled]="!allowed(currentMonth())" (click)="chooseCurrent()">Tháng này</button>
+    </div>
+  </div>
+}

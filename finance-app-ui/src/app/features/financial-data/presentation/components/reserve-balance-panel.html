@@ -12,7 +12,11 @@
         <div class="select-wrap">
           <select #period aria-label="Kỳ đánh giá" [value]="selectedId()" (change)="choosePeriod.emit(period.value)" [disabled]="busy()">
             <option value="" disabled>Chọn kỳ đánh giá</option>
-            @if (selectedId() && !selectionOnPage()) { <option [value]="selectedId()">Kỳ #{{ selectedId() }}</option> }
+            @if (selectedId() && !selectionOnPage()) {
+              <option [value]="selectedId()">
+                @if (row(); as selected) { {{ date(selected.assessment.periodStart) }} – {{ date(selected.assessment.periodEnd) }} } @else { Kỳ đang chọn }
+              </option>
+            }
             @for (item of periods(); track item.id) {
               <option [value]="item.id">{{ date(item.periodStart) }} – {{ date(item.periodEnd) }}</option>
             }

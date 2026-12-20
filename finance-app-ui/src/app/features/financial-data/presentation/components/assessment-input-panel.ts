@@ -11,10 +11,11 @@ import { moneyLabel, moneyMinor } from '../../domain/money';
 import { assessmentFailure, HttpAssessmentRepository } from '../../infrastructure/http/http-assessment.repository';
 import { FinanceIcon } from './finance-icon';
 import { ReserveBalanceDraft, ReserveBalancePanel } from './reserve-balance-panel';
+import { FinanceMonthPicker } from './finance-month-picker';
 
 @Component({
   selector: 'app-assessment-input-panel',
-  imports: [FormsModule, RouterLink, FinanceIcon, ReserveBalancePanel, DatePipe],
+  imports: [FormsModule, RouterLink, FinanceIcon, ReserveBalancePanel, DatePipe, FinanceMonthPicker],
   providers: [AssessmentUseCases, { provide: AssessmentRepository, useClass: HttpAssessmentRepository }],
   templateUrl: './assessment-input-panel.html',
   styleUrl: './assessment-input-panel.scss',
