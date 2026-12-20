@@ -22,7 +22,13 @@
             }
           </select><app-finance-icon name="chevron" />
         </div>
-        <input type="month" aria-label="Tháng cập nhật số dư" [ngModel]="filterMonth()" (ngModelChange)="filterMonth.set($event)">
+        <app-finance-month-picker
+          class="align-end"
+          inputId="reserve-balance-month"
+          label="Tháng cập nhật số dư"
+          [ngModel]="filterMonth()"
+          (ngModelChange)="filterMonth.set($event)"
+        />
         <button class="icon-button" type="button" aria-label="Làm mới số dư" (click)="reload.emit()" [disabled]="busy()"><app-finance-icon name="history" /></button>
       </div>
     </div>

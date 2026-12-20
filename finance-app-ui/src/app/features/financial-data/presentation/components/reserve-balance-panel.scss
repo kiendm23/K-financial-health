@@ -8,14 +8,14 @@ p { margin: 0; }
 .stats strong { display: block; font-size: 23px; font-weight: 700; overflow-wrap: anywhere; }
 .hint { display: flex; align-items: center; gap: 12px; padding: 16px 18px; border-radius: 12px; background: #eef6ff; color: #16416a; font-size: 13px; line-height: 1.6; }
 .hint app-finance-icon { color: #2563eb; }
-.balance-list { background: white; border: 1px solid #e0e5ec; border-radius: 14px; overflow: hidden; box-shadow: 0 1px 2px #0f172a08; }
+.balance-list { background: white; border: 1px solid #e0e5ec; border-radius: 14px; box-shadow: 0 1px 2px #0f172a08; }
 .toolbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 20px; }
 .search { position: relative; width: 300px; flex-shrink: 0; }
 .search input { padding-left: 40px; }
 .search app-finance-icon { position: absolute; left: 13px; top: 12px; width: 17px; color: #617086; }
 .filters { display: flex; align-items: center; gap: 10px; }
 .filters .select-wrap { width: 240px; }
-.filters input { width: 170px; }
+.filters app-finance-month-picker { width: 170px; }
 .filters select { font-size: 12px; }
 .table-wrap { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; font-size: 13px; }

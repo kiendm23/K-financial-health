@@ -18,7 +18,9 @@
       }
     </div>
     <div class="picker-footer">
-      <button type="button" (click)="clear()">Xóa lựa chọn</button>
+      @if (allowClear()) {
+        <button type="button" (click)="clear()">Xóa lựa chọn</button>
+      }
       <button type="button" [disabled]="!allowed(currentMonth())" (click)="chooseCurrent()">Tháng này</button>
     </div>
   </div>

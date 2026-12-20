@@ -5,12 +5,13 @@ import { Assessment, AssessmentInputs } from '../../domain/assessment';
 import { dateLabel } from '../../domain/financial-entry';
 import { moneyLabel, moneyMinor } from '../../domain/money';
 import { FinanceIcon } from './finance-icon';
+import { FinanceMonthPicker } from './finance-month-picker';
 
 export interface ReserveBalanceDraft { amount: string; date: string; }
 
 @Component({
   selector: 'app-reserve-balance-panel',
-  imports: [FormsModule, RouterLink, FinanceIcon],
+  imports: [FormsModule, RouterLink, FinanceIcon, FinanceMonthPicker],
   templateUrl: './reserve-balance-panel.html',
   styleUrl: './reserve-balance-panel.scss',
 })

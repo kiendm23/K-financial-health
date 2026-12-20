@@ -115,17 +115,18 @@
           (changed)="changeBillStatus($event)"
         />
       }
-      <label class="month-filter"
-        ><span>Tháng</span
-        ><input
-          type="month"
-          aria-label="Tháng dữ liệu"
-          [value]="data.month()"
-          (change)="changeMonth($event)"
-          min="1000-01"
-          max="9999-12"
+      <div class="month-filter">
+        <label for="financial-data-month">Tháng</label>
+        <app-finance-month-picker
+          class="align-end"
+          inputId="financial-data-month"
+          label="Tháng dữ liệu"
+          [ngModel]="data.month()"
+          (ngModelChange)="changeMonth($event)"
+          [allowClear]="false"
           [disabled]="data.saving()"
-      /></label>
+        />
+      </div>
     </div>
     <app-financial-entry-table
       [kind]="data.kind()"

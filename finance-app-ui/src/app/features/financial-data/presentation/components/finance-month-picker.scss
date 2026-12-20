@@ -9,6 +9,7 @@ button:disabled { cursor: not-allowed; opacity: .4; }
 .trigger.active app-finance-icon { transform: rotate(180deg); }
 .placeholder { color: #738094; }
 .popover { position: absolute; inset: calc(100% + 8px) 0 auto; z-index: 30; min-width: 280px; padding: 14px; border: 1px solid #dce5e8; border-radius: 14px; background: white; box-shadow: 0 14px 36px #0f172a22; }
+:host(.align-end) .popover { left: auto; width: max(100%, 280px); }
 .popover.above { top: auto; bottom: calc(100% + 8px); }
 .year-nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
 .year-nav button { display: grid; place-items: center; width: 32px; height: 32px; border: 1px solid #e3e7ec; border-radius: 8px; background: white; color: #475569; }
@@ -25,4 +26,5 @@ button:disabled { cursor: not-allowed; opacity: .4; }
 .months .selected:hover:not(:disabled) { background: #115e59; color: white; }
 .picker-footer { display: flex; justify-content: space-between; padding-top: 12px; margin-top: 12px; border-top: 1px solid #edf0f4; }
 .picker-footer button { padding: 4px 0; border: 0; background: transparent; color: #0f766e; font-size: 12px; }
+.picker-footer button:last-child { margin-inline-start: auto; }
 button:focus-visible, input:focus-visible { outline: 3px solid #8bc7bf; outline-offset: 2px; }

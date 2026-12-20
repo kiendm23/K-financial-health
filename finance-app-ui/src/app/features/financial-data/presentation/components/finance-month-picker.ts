@@ -19,6 +19,7 @@ function validMonth(value: unknown): value is string {
 export class FinanceMonthPicker implements ControlValueAccessor, Validator {
   readonly inputId = input.required<string>();
   readonly label = input('Chọn tháng');
+  readonly allowClear = input(true);
   readonly min = input('');
   readonly max = input('');
   readonly value = signal('');
@@ -84,7 +85,7 @@ export class FinanceMonthPicker implements ControlValueAccessor, Validator {
     if (this.disabled() || !this.allowed(value)) return;
     this.commit(value);
   }
-  clear() { if (!this.disabled()) this.commit(''); }
+  clear() { if (!this.disabled() && this.allowClear()) this.commit(''); }
   currentMonth() {
     const now = new Date();
     return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
@@ -130,6 +131,9 @@ export class FinanceMonthPicker implements ControlValueAccessor, Validator {
     }, { injector: this.injector });
   }
   gridKey(event: KeyboardEvent) {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault(); event.stopPropagation(); this.choose(this.focusMonth() + 1); return;
+    }
     const steps: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -3, ArrowDown: 3 };
     if (event.key === 'PageUp' || event.key === 'PageDown') {
       event.preventDefault(); this.moveYear(event.key === 'PageUp' ? -1 : 1); this.focusGrid(); return;

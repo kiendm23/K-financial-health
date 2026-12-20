@@ -11,7 +11,7 @@
           <div class="month-field"><label for="assessment-start-month">Từ tháng</label><app-finance-month-picker inputId="assessment-start-month" label="Từ tháng" required name="start" [(ngModel)]="start" [disabled]="busy()" /></div>
           <div class="month-field"><label for="assessment-end-month">Đến tháng</label><app-finance-month-picker inputId="assessment-end-month" label="Đến tháng" required name="end" [(ngModel)]="end" [min]="start" [disabled]="busy()" /></div>
         </div>
-        @if (period.controls['end']?.hasError('minMonth')) { <p class="period-error" role="alert">Tháng kết thúc phải từ tháng bắt đầu trở đi.</p> }
+        @if (start && end && end < start) { <p class="period-error" role="alert">Tháng kết thúc phải từ tháng bắt đầu trở đi.</p> }
         <div class="form-footer">
           <p>{{ periodMonths() ? 'Kỳ đã chọn: ' + periodMonths() + ' tháng.' : 'Chọn khoảng thời gian bạn muốn đánh giá.' }}</p>
           <button class="button primary" [disabled]="busy() || period.invalid || !periodMonths()">Tạo kỳ đánh giá</button>

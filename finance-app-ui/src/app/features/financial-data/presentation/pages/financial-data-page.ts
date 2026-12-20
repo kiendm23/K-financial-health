@@ -9,6 +9,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { Router } from '@angular/router';
 import { AuthFacade } from '../../../auth/presentation/state/auth.facade';
@@ -21,6 +22,7 @@ import { PaymentStatus } from '../../domain/financial-entry';
 import { FinancialEntry, FinancialEntryInput, FinancialKind } from '../../domain/financial-entry';
 import { FINANCIAL_DATA_PROVIDERS } from '../../financial-data.providers';
 import { FinanceIcon } from '../components/finance-icon';
+import { FinanceMonthPicker } from '../components/finance-month-picker';
 import { FinancialEntryForm } from '../components/financial-entry-form';
 import { FinancialEntryTable } from '../components/financial-entry-table';
 import { FinancialDataFacade } from '../state/financial-data.facade';
@@ -54,7 +56,9 @@ const TABS: readonly { kind: FinancialKind; label: string; add: string; hint: st
 @Component({
   selector: 'app-financial-data-page',
   imports: [
+    FormsModule,
     FinanceIcon,
+    FinanceMonthPicker,
     FinancialEntryForm,
     FinancialEntryTable,
     FinancialTransactionDetail,
@@ -124,16 +128,15 @@ export class FinancialDataPage {
     this.deleting.set(null);
     this.formOpen.set(true);
   }
-  protected changeMonth(event: Event): void {
-    const input = event.target as HTMLInputElement;
-    if (/^[1-9]\d{3}-(?:0[1-9]|1[0-2])$/.test(input.value)) {
-      this.data.month.set(input.value);
-      this.cancelEditor();
-      this.data.pageIndex.set(0);
-      this.data.closeDetail();
-      void this.data.load();
-    } else input.value = this.data.month();
+  protected changeMonth(month: string): void {
+    if (this.data.saving() || month === this.data.month()) return;
+
+    this.data.month.set(month);
+    this.cancelEditor();
+    this.data.pageIndex.set(0);
+    this.data.closeDetail();
     this.deleting.set(null);
+    void this.data.load();
   }
   protected add(): void {
     if (this.data.saving() || !this.data.serverActive()) return;
