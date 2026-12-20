@@ -64,6 +64,14 @@ public final class FinancialAssessment {
                 totalScore, createdAt, completedAt);
     }
 
+    public FinancialAssessment completeScoring(BigDecimal score, LocalDateTime scoredAt) {
+        if (id == null || status != AssessmentStatus.PENDING || score == null || scoredAt == null) {
+            throw new IllegalArgumentException("Cần kỳ đang chờ đánh giá, điểm tổng và thời điểm hoàn tất");
+        }
+        return new FinancialAssessment(id, userId, modelVersionId, periodStart, periodEnd, dataCutoffAt,
+                AssessmentStatus.COMPLETED, score, createdAt, scoredAt);
+    }
+
     public static void validatePeriod(LocalDate start, LocalDate end) {
         if (start == null || end == null) {
             throw new IllegalArgumentException("Ngày bắt đầu và ngày kết thúc không được để trống");

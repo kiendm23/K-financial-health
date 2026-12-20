@@ -12,6 +12,7 @@ import com.fianceapp.api.financialassessment.application.model.AssessmentRespons
 import com.fianceapp.api.financialassessment.application.model.AssessmentSnapshotResponse;
 import com.fianceapp.api.financialassessment.application.model.AssessmentValidationResponse;
 import com.fianceapp.api.financialassessment.application.model.BillSummary;
+import com.fianceapp.api.financialassessment.application.model.CapturedAssessmentInputs;
 import com.fianceapp.api.financialassessment.application.model.CaptureInputsRequest;
 import com.fianceapp.api.financialassessment.application.model.ConfirmMonthRequest;
 import com.fianceapp.api.financialassessment.application.model.InputValidationError;
@@ -118,11 +119,17 @@ public class AssessmentInputService implements AssessmentInputUseCase {
 
     @Override
     public AssessmentSnapshotResponse getInputSnapshot(Long userId, Long assessmentId) {
+        return getCapturedInputs(userId, assessmentId).snapshot();
+    }
+
+    @Override
+    public CapturedAssessmentInputs getCapturedInputs(Long userId, Long assessmentId) {
         requireValidIds(userId, assessmentId);
         return transactions.required(() -> {
             var captured = assessments.findCapturedByIdAndUserId(assessmentId, userId);
             if (captured.isPresent()) {
-                return readCapturedInputs(captured.get());
+                var assessment = captured.get();
+                return new CapturedAssessmentInputs(assessment.getModelVersionId(), readCapturedInputs(assessment));
             }
 
             assessments.findByIdAndUserId(assessmentId, userId).orElseThrow(AssessmentNotFoundException::new);

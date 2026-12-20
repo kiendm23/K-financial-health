@@ -29,7 +29,11 @@ public final class ScoringModelConfigurationValidator {
     }
 
     public static Result validate(ScoringModelConfiguration configuration) {
-        return new Validation(configuration).run();
+        return new Validation(configuration, true).run();
+    }
+
+    public static Result validateForScoring(ScoringModelConfiguration configuration) {
+        return new Validation(configuration, false).run();
     }
 
     private record IndicatorProfile(String code, FormulaImplementationKey formula, String unit,
@@ -55,11 +59,13 @@ public final class ScoringModelConfigurationValidator {
 
     private static final class Validation {
         private final ScoringModelConfiguration configuration;
+        private final boolean requireActiveCriteria;
         private final List<ConfigurationValidationError> errors = new ArrayList<>();
         private BigDecimal totalWeight = BigDecimal.ZERO;
 
-        Validation(ScoringModelConfiguration configuration) {
+        Validation(ScoringModelConfiguration configuration, boolean requireActiveCriteria) {
             this.configuration = Objects.requireNonNull(configuration);
+            this.requireActiveCriteria = requireActiveCriteria;
         }
 
         Result run() {
@@ -135,7 +141,8 @@ public final class ScoringModelConfigurationValidator {
                 id(scope, "criterionId", criterion.id());
                 text(scope, "code", criterion.code(), 20);
                 text(scope, "name", criterion.name(), 255);
-                if (text(scope, "status", criterion.status(), 20) && !"ACTIVE".equals(criterion.status())) {
+                if (text(scope, "status", criterion.status(), 20) && requireActiveCriteria
+                        && !"ACTIVE".equals(criterion.status())) {
                     error(scope, "CRITERION_NOT_ACTIVE", "status", "Tiêu chí " + scope.criterionCode() + " phải đang ACTIVE", "ACTIVE", criterion.status());
                 }
                 metadataValid = errors.size() == before;
