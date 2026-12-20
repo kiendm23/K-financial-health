@@ -6,6 +6,7 @@ import { Assessment, AssessmentInputs, AssessmentMonth, AssessmentPage, Assessme
 import { moneyDecimal, moneyMinor } from '../../domain/money';
 import { decodeFinancialJson, jsonLong } from './financial-transaction-json';
 import { assessmentResultFromJson } from './assessment-result-json';
+import { assessmentHistoryFromJson } from './assessment-history-json';
 
 export function assessmentFailure(error: unknown): { code?: string; message?: string; errors?: { message: string }[] } {
   if (!(error instanceof HttpErrorResponse)) return {};
@@ -24,6 +25,9 @@ export class HttpAssessmentRepository extends AssessmentRepository {
     return (raw ? decodeFinancialJson(raw) : undefined) as T;
   }
   private id(id: string): string { return jsonLong(id); }
+  async history(page: number) {
+    return assessmentHistoryFromJson(await this.request<unknown>('GET', '?status=COMPLETED&page=' + page + '&size=20'));
+  }
   private number(value: string): string {
     const minor = moneyMinor(value);
     if (minor === null) throw Error('Số tiền không hợp lệ.');

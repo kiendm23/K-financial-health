@@ -1,0 +1,24 @@
+@if (comparison(); as pair) {
+  <section class="comparison" aria-labelledby="comparison-title">
+    <header><h2 id="comparison-title">So sánh hai kỳ</h2><span>Kỳ {{ period(pair.before) }} → Kỳ {{ period(pair.after) }}</span></header>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Tiêu chí</th><th>Kỳ {{ period(pair.before) }}</th><th>Kỳ {{ period(pair.after) }}</th><th>Thay đổi</th></tr></thead>
+      <tbody>@for (row of pair.rows; track row.key) {
+        <tr><td>{{ row.name }}</td><td>{{ row.before === null ? '—' : number(row.before) }}</td><td><strong>{{ row.after === null ? '—' : number(row.after) }}</strong></td>
+          <td><span class="delta" [class.positive]="positive(row.change)" [class.negative]="negative(row.change)">{{ change(row.change) }}</span></td></tr>
+      }</tbody>
+      <tfoot><tr><th>Chỉ số tổng</th><td>{{ number(pair.beforeTotal) }}</td><td><strong>{{ number(pair.afterTotal) }}</strong></td>
+        <td><span class="delta" [class.positive]="positive(pair.totalChange)" [class.negative]="negative(pair.totalChange)">{{ change(pair.totalChange) }}</span></td></tr></tfoot>
+    </table></div>
+  </section>
+} @else if (loading()) {
+  <section class="placeholder" role="status"><p>Đang tải dữ liệu so sánh…</p></section>
+} @else if (error()) {
+  <section class="placeholder"><p class="error" role="alert">{{ error() }}</p><button type="button" (click)="retry.emit()">Thử lại</button></section>
+} @else {
+  <section class="placeholder" aria-label="Chọn kỳ để so sánh">
+    <span class="compare-icon"><app-finance-icon name="chart" /></span>
+    <h2>{{ count() === 1 ? 'Chọn thêm một kỳ để so sánh' : 'Chọn hai kỳ để so sánh' }}</h2>
+    <p>Tích vào ô ở cột “So sánh” trong bảng phía trên. Có thể chọn tối đa hai kỳ.</p>
+  </section>
+}

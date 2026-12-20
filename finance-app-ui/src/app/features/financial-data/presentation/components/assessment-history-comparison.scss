@@ -1,0 +1,23 @@
+:host { display: block; }
+.comparison { padding: 26px 28px; background: white; border: 1px solid #e0e5ec; border-radius: 16px; box-shadow: 0 1px 2px #0f172a08; }
+header { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin-bottom: 16px; }
+h2 { margin: 0; font-size: 16px; font-weight: 600; }
+header > span { color: #617086; font-size: 12px; }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td { padding: 18px 12px; text-align: right; border-bottom: 1px solid #edf0f4; }
+thead th { color: #617086; font-size: 12px; font-weight: 500; line-height: 1.6; }
+th:first-child, td:first-child { text-align: left; padding-left: 0; }
+td:first-child { width: 44%; }
+td strong { font-weight: 600; }
+.delta { display: inline-block; padding: 4px 10px; border-radius: 20px; background: #f1f3f6; color: #617086; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.delta.positive { color: #0f766e; background: #e5f4f1; }
+.delta.negative { color: #a12d23; background: #fff0ee; }
+tfoot th, tfoot td { border-bottom: 0; padding-top: 22px; }
+tfoot td strong { color: #0f766e; font-size: 21px; }
+.placeholder { padding: 36px 28px; text-align: center; background: white; border: 1px dashed #cdd6df; border-radius: 16px; }
+.compare-icon { display: inline-grid; place-items: center; width: 48px; height: 48px; border-radius: 14px; color: #0f766e; background: #e5f4f1; margin-bottom: 16px; }
+.placeholder p { max-width: 550px; margin: 12px auto 0; font-size: 13px; line-height: 1.8; color: #617086; }
+.placeholder .error { color: #a12d23; }
+button { margin-top: 16px; padding: 10px 18px; border: 1px solid #cbd2da; border-radius: 10px; background: white; color: #0f172a; font: inherit; cursor: pointer; }
+button:focus-visible { outline: 3px solid #8bc7bf; outline-offset: 3px; }

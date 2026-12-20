@@ -1,3 +1,5 @@
+import { AssessmentHistoryPage } from './assessment-history';
+
 export interface Assessment { id: string; periodStart: string; periodEnd: string; dataCutoffAt?: string; status?: string; }
 export interface AssessmentMonth {
   monthStart: string; incomeAmount: string; expenseAmount: string;
@@ -38,6 +40,7 @@ export interface IndicatorScoringResult {
   normalizedScore: string;
 }
 export abstract class AssessmentRepository {
+  abstract history(page: number): Promise<AssessmentHistoryPage>;
   abstract list(page: number, status?: string): Promise<AssessmentPage>;
   abstract detail(id: string): Promise<Assessment>;
   abstract inputs(id: string): Promise<AssessmentInputs>;

@@ -1,0 +1,44 @@
+<div class="page" [attr.aria-busy]="state.loading()">
+  <header class="page-heading">
+    <div><h1>Lịch sử đánh giá</h1><p>Theo dõi chỉ số qua các kỳ và so sánh hai kỳ bất kỳ.</p></div>
+    <a class="button primary" routerLink="/app/assessment">Đánh giá kỳ mới</a>
+  </header>
+  @if (state.error()) { <div class="message error" role="alert">{{ state.error() }}</div> }
+  @if (state.loading()) { <p class="message" role="status">Đang tải lịch sử đánh giá…</p> }
+  @if (state.rows().length) { <app-assessment-history-chart [rows]="state.rows()" /> }
+  <section class="history-list" aria-labelledby="history-list-title">
+    <div class="list-heading"><h2 id="history-list-title">Các lần đánh giá</h2><span>Đã chọn {{ state.selection().length }}/2 kỳ để so sánh</span></div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>So sánh</th><th>Kỳ dữ liệu</th><th>Ngày đánh giá</th><th class="score">Điểm</th><th><span class="sr-only">Chi tiết</span></th></tr></thead>
+      <tbody>@for (row of state.rows(); track row.id) {
+        <tr [class.selected]="state.selected(row.id)">
+          <td><input type="checkbox" [checked]="state.selected(row.id)" [disabled]="!state.selected(row.id) && state.selection().length >= 2"
+            [attr.aria-label]="'Chọn kỳ ' + period(row) + ' để so sánh'" (change)="state.toggle(row)"></td>
+          <td class="period">{{ period(row) }}</td>
+          <td>@if (row.completedAt) { {{ row.completedAt | date:'dd/MM/yyyy' }}<span class="time">{{ row.completedAt | date:'HH:mm:ss' }}</span> } @else { — }</td>
+          <td class="score"><strong>{{ row.totalScore === null ? '—' : number(row.totalScore) }}</strong></td>
+          <td class="detail"><a routerLink="/app/results" [queryParams]="{assessmentId: row.id}" [attr.aria-label]="'Xem chi tiết kỳ ' + period(row)">Xem chi tiết</a></td>
+        </tr>
+      } @empty {
+        <tr><td class="empty" colspan="5">{{ state.loading() ? 'Đang tải dữ liệu…' : state.error() ? 'Hãy thử tải lại lịch sử.' : 'Chưa có lần đánh giá hoàn thành.' }}</td></tr>
+      }</tbody>
+    </table></div>
+    <footer class="list-footer">
+      <span>{{ state.total() }} lần đánh giá</span>
+      <div class="pagination">
+        @if (state.pages() > 1) {
+          <button type="button" class="button" [disabled]="state.loading() || !state.page()" (click)="state.loadPage(state.page()-1)">Trang trước</button>
+          <span>{{ state.page()+1 }}/{{ state.pages() }}</span>
+          <button type="button" class="button" [disabled]="state.loading() || state.page()+1 >= state.pages()" (click)="state.loadPage(state.page()+1)">Trang sau</button>
+        }
+        <button type="button" class="button" [disabled]="state.loading() || state.comparing()" (click)="state.refresh()">Làm mới</button>
+      </div>
+    </footer>
+  </section>
+  @if (!state.loading() && !state.error() && !state.total()) {
+    <section class="empty-state"><span><app-finance-icon name="history" /></span><h2>Chưa có lịch sử đánh giá</h2><p>Hoàn thành một kỳ đánh giá để theo dõi chỉ số tài chính của bạn.</p><a class="button primary" routerLink="/app/assessment">Đánh giá kỳ mới</a></section>
+  } @else {
+    <app-assessment-history-comparison [comparison]="state.comparison()" [count]="state.selection().length"
+      [loading]="state.comparing()" [error]="state.comparisonError()" (retry)="state.loadComparison()" />
+  }
+</div>

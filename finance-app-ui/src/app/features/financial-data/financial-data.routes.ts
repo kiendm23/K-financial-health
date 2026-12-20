@@ -8,6 +8,12 @@ export const FINANCIAL_DATA_ROUTES: Routes = [
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'financial-data' },
       {
+        path: 'history',
+        loadComponent: () => import('./presentation/pages/assessment-history-page').then(
+          (module) => module.AssessmentHistoryPage,
+        ),
+      },
+      {
         path: 'results',
         loadComponent: () => import('./presentation/pages/assessment-results-page').then(
           (module) => module.AssessmentResultsPage,

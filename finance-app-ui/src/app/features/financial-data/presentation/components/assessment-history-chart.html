@@ -1,0 +1,16 @@
+<section class="chart-card" aria-labelledby="history-chart-title">
+  <header><h2 id="history-chart-title">Diễn biến chỉ số</h2><span>Các kỳ trên trang đang xem</span></header>
+  @if (points().length) {
+    <div class="chart-scroll">
+      <div class="chart" role="list" aria-label="Điểm tổng theo kỳ, thang 0 đến 100">
+        @for (row of points(); track row.id; let last = $last) {
+          <a class="column" role="listitem" routerLink="/app/results" [queryParams]="{assessmentId: row.id}"
+            [attr.aria-label]="'Kỳ ' + period(row) + ', ' + number(row.totalScore!) + ' điểm. Xem kết quả'">
+            <div class="plot"><div class="bar" [class.latest]="last" [style.height.px]="height(row.totalScore)"><strong>{{ number(row.totalScore!) }}</strong></div></div>
+            <span class="period">Kỳ {{ period(row) }}</span>
+          </a>
+        }
+      </div>
+    </div>
+  } @else { <p class="empty">Chưa có điểm để hiển thị.</p> }
+</section>

@@ -1,0 +1,16 @@
+:host { display: block; }
+.chart-card { padding: 26px 28px; background: white; border: 1px solid #e0e5ec; border-radius: 16px; box-shadow: 0 1px 2px #0f172a08; }
+header { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
+h2 { margin: 0; font-size: 16px; font-weight: 600; }
+header span { color: #617086; font-size: 12px; }
+.chart-scroll { overflow-x: auto; margin-top: 24px; }
+.chart { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(150px, 1fr); padding: 26px 0 4px; }
+.column { color: #0f172a; text-decoration: none; text-align: center; }
+.plot { height: 200px; display: flex; justify-content: center; align-items: flex-end; border-bottom: 1px solid #dde3e8; }
+.bar { position: relative; width: 54px; border-radius: 10px 10px 0 0; background: #9ad4cb; }
+.bar.latest { background: #0f766e; }
+.bar strong { position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%); font-size: 18px; font-weight: 600; white-space: nowrap; }
+.period { display: block; padding: 18px 8px 4px; font-size: 12px; font-weight: 500; line-height: 1.6; }
+.column:hover .period { color: #0f766e; text-decoration: underline; }
+.column:focus-visible { outline: 3px solid #8bc7bf; outline-offset: -3px; border-radius: 10px; }
+.empty { padding: 32px; text-align: center; color: #617086; font-size: 13px; }

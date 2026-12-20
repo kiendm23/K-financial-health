@@ -26,7 +26,7 @@ export class UserLayout {
     { label: 'Dữ liệu tài chính', icon: 'data', ready: true, path: '/app/financial-data' },
     { label: 'Đánh giá', icon: 'check', ready: true, path: '/app/assessment' },
     { label: 'Kết quả', icon: 'chart', ready: true, path: '/app/results' },
-    { label: 'Lịch sử', icon: 'history', ready: false },
+    { label: 'Lịch sử', icon: 'history', ready: true, path: '/app/history' },
   ];
   protected async signOut(): Promise<void> {
     if (this.auth.busy()) return;
