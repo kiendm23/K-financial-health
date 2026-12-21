@@ -5,7 +5,7 @@ import { moneyMinor } from '../domain/money';
 @Injectable()
 export class AssessmentUseCases {
   private readonly repository = inject(AssessmentRepository);
-  history(page: number) { return this.repository.history(page); }
+  history(page: number, size?: number) { return this.repository.history(page, size); }
   list(page: number, status?: string) { return this.repository.list(page, status); }
   detail(id: string) { return this.repository.detail(id); }
   inputs(id: string) { return this.repository.inputs(id); }

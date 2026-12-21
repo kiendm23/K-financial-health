@@ -1,0 +1,13 @@
+<section class="readiness-card" aria-labelledby="overview-readiness-title">
+  <header><h2 id="overview-readiness-title">Dữ liệu sẵn sàng</h2>@if (inputs()) { <span>{{ ready() }}/4 mục</span> }</header>
+  @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
+  @else if (inputs(); as data) {
+    <p class="context">Kỳ {{ date(data.assessment.periodStart) }} – {{ date(data.assessment.periodEnd) }} · {{ data.inputRevision ? 'Đang chuẩn bị' : 'Đã chốt' }}</p>
+    <ul>@for (check of checks(); track check.tab) {
+      <li><span class="status" [class.pending]="!check.ready" aria-hidden="true">{{ check.ready ? '✓' : '!' }}</span><span class="label">{{ check.label }}</span><span class="detail">{{ check.tab === 'fund' && check.ready ? date(check.detail) : check.detail }}</span></li>
+    }</ul>
+    @if (data.validation && !data.validation.valid) { <p class="review">Cần kiểm tra dữ liệu trước khi đánh giá.</p> }
+    <a routerLink="/app/assessment" [queryParams]="{assessmentId: data.assessment.id}">Kiểm tra dữ liệu <span aria-hidden="true">→</span></a>
+  } @else if (loading()) { <p role="status">Đang kiểm tra dữ liệu…</p> }
+  @else { <p>Chọn kỳ đánh giá để kiểm tra thu nhập, chi tiêu, quỹ dự phòng và khoản phải thanh toán.</p><a routerLink="/app/assessment">Chọn kỳ đánh giá <span aria-hidden="true">→</span></a> }
+</section>

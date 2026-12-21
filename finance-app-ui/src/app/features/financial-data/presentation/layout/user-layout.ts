@@ -22,7 +22,7 @@ export class UserLayout {
       .toLocaleUpperCase('vi'),
   );
   protected readonly items: readonly { label: string; icon: FinanceIconName; ready: boolean; path?: string }[] = [
-    { label: 'Tổng quan', icon: 'home', ready: false },
+    { label: 'Tổng quan', icon: 'home', ready: true, path: '/app/overview' },
     { label: 'Dữ liệu tài chính', icon: 'data', ready: true, path: '/app/financial-data' },
     { label: 'Đánh giá', icon: 'check', ready: true, path: '/app/assessment' },
     { label: 'Kết quả', icon: 'chart', ready: true, path: '/app/results' },

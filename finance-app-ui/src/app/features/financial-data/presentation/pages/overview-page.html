@@ -1,0 +1,13 @@
+<div class="page" [attr.aria-busy]="state.loading()">
+  <header class="page-heading"><div><p>Xin chào, {{ auth.user()?.fullName }}</p><h1>Tổng quan</h1></div>
+    <div class="heading-actions"><button type="button" class="button" [disabled]="state.loading() || state.paymentBusy()" (click)="state.load()">Làm mới</button><a class="button primary" routerLink="/app/assessment"><app-finance-icon name="plus" />Đánh giá kỳ mới</a></div>
+  </header>
+  <div class="overview-grid">
+    <app-overview-score-card [scores]="state.scores()" [loading]="state.loading()" [error]="state.scoreError()" />
+    <app-overview-readiness-card [inputs]="state.inputs()" [loading]="state.loading()" [error]="state.inputError()" />
+    <app-overview-monthly-chart [rows]="state.months()" [today]="state.today()" [window]="state.chartWindow()" [loading]="state.chartLoading()" [error]="state.chartError()" (windowChange)="state.changeChartWindow($event)" />
+    <app-overview-upcoming-card [rows]="state.upcoming()" [today]="state.today()" [loading]="state.loading()" [error]="state.billError()"
+      [busy]="state.paymentBusy()" [paidBill]="state.paidBill()" [paymentError]="state.paymentError()" [notice]="state.notice()"
+      (begin)="state.beginPaid($event)" (cancel)="state.cancelPaid()" (confirm)="state.confirmPaid($event)" />
+  </div>
+</div>

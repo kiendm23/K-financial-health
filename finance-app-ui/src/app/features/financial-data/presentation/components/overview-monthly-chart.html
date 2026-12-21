@@ -1,0 +1,23 @@
+<section class="chart-card" aria-labelledby="overview-monthly-title">
+  <header><h2 id="overview-monthly-title">Thu – chi theo tháng</h2><div class="chart-actions">
+    <select #range aria-label="Khoảng thời gian biểu đồ thu chi" [value]="window()" [disabled]="loading()" (change)="changeWindow(range.value)">
+      <option value="3">3 tháng gần đây</option><option value="6">6 tháng gần đây</option><option value="12">12 tháng gần đây</option>
+    </select>
+    <div class="legend"><span><i class="income"></i>Thu</span><span><i class="expense"></i>Chi</span></div>
+  </div></header>
+  <p class="context">Giao dịch từ {{ date(fromDate()) }} đến {{ date(today()) }}</p>
+  @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
+  @else if (hasData()) {
+    <div class="chart-scroll" tabindex="0" aria-label="Biểu đồ thu chi, có thể cuộn ngang để xem các tháng"><div class="chart" role="list" aria-label="So sánh thu nhập và chi tiêu theo tháng">
+      @for (row of rows(); track row.month) {
+        <div class="column" role="listitem">
+          <div class="plot" role="img" [attr.aria-label]="month(row.month) + ', thu ' + money(row.income) + ', chi ' + money(row.expense)">
+            <div class="bar income" [style.height.px]="height(row.income)" [title]="'Thu: ' + money(row.income)"></div>
+            <div class="bar expense" [style.height.px]="height(row.expense)" [title]="'Chi: ' + money(row.expense)"></div>
+          </div>
+          <strong>{{ month(row.month) }}</strong><span class="net" [class.deficit]="difference(row) < 0">{{ net(row) }}</span>
+        </div>
+      }
+    </div></div>
+  } @else { <p class="empty" role="status">{{ loading() ? 'Đang tải thu–chi…' : 'Chưa có giao dịch thu–chi trong khoảng thời gian này.' }}</p> }
+</section>

@@ -1,0 +1,24 @@
+<section class="upcoming-card" aria-labelledby="overview-upcoming-title">
+  <h2 id="overview-upcoming-title">Sắp đến hạn</h2><p class="context">{{ date(today()) }} – {{ date(through()) }}</p>
+  @if (notice()) { <p class="notice" role="status">{{ notice() }}</p> }
+  @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
+  @else if (rows().length) {
+    <ul>@for (row of rows(); track row.id) {
+      <li><span class="day"><strong>{{ row.dueDate.slice(8) }}</strong><span>Th {{ +row.dueDate.slice(5,7) }}</span></span>
+        <div class="bill-info"><strong>{{ row.billName }}</strong><span>{{ due(row) }}</span><span>{{ money(row.amountDue) }}</span>
+          @if (row.paymentStatus === 'UNKNOWN') { <span>Chưa xác nhận tình trạng</span> }
+        </div>
+        <button type="button" class="paid-button" [disabled]="busy()" (click)="begin.emit(row.id)">Đã trả</button>
+      </li>
+    }</ul>
+  } @else { <p class="empty" role="status">{{ loading() ? 'Đang tải khoản phải thanh toán…' : 'Chưa có khoản cần theo dõi trong khoảng ngày này.' }}</p> }
+  @if (paidBill(); as bill) {
+    <form class="payment-form" #form="ngForm" (ngSubmit)="confirm.emit(paidDate)">
+      <h3>Xác nhận đã trả đủ</h3><p>{{ bill.billName }} · {{ money(bill.amountDue) }}</p>
+      <label>Ngày trả đủ<input type="date" name="paidDate" required [max]="today()" [(ngModel)]="paidDate" [disabled]="busy()"></label>
+      @if (paymentError()) { <p class="error" role="alert">{{ paymentError() }}</p> }
+      <div class="payment-actions"><button type="button" [disabled]="busy()" (click)="cancel.emit()">Hủy</button><button type="submit" class="primary" [disabled]="busy() || form.invalid">Xác nhận</button></div>
+    </form>
+  } @else if (paymentError()) { <p class="error" role="alert">{{ paymentError() }}</p> }
+  <a routerLink="/app/financial-data" [queryParams]="{tab: 'bills'}">Xem tất cả khoản phải thanh toán <span aria-hidden="true">→</span></a>
+</section>

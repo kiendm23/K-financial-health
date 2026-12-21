@@ -25,8 +25,8 @@ export class HttpAssessmentRepository extends AssessmentRepository {
     return (raw ? decodeFinancialJson(raw) : undefined) as T;
   }
   private id(id: string): string { return jsonLong(id); }
-  async history(page: number) {
-    return assessmentHistoryFromJson(await this.request<unknown>('GET', '?status=COMPLETED&page=' + page + '&size=20'));
+  async history(page: number, size = 20) {
+    return assessmentHistoryFromJson(await this.request<unknown>('GET', '?status=COMPLETED&page=' + page + '&size=' + size));
   }
   private number(value: string): string {
     const minor = moneyMinor(value);

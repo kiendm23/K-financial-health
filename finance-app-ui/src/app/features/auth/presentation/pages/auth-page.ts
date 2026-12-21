@@ -167,7 +167,7 @@ export class AuthPage implements OnInit {
     if (['ROLE_ADMIN', 'ROLE_MODERATOR'].includes(this.auth.user()?.role ?? '')) {
       await this.router.navigate(['/admin/criteria'], { replaceUrl: true });
     } else if (this.auth.user()) {
-      await this.router.navigate(['/app/financial-data'], { replaceUrl: true });
+      await this.router.navigate(['/app/overview'], { replaceUrl: true });
     }
   }
 

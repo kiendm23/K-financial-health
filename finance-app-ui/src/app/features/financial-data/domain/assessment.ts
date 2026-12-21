@@ -40,7 +40,7 @@ export interface IndicatorScoringResult {
   normalizedScore: string;
 }
 export abstract class AssessmentRepository {
-  abstract history(page: number): Promise<AssessmentHistoryPage>;
+  abstract history(page: number, size?: number): Promise<AssessmentHistoryPage>;
   abstract list(page: number, status?: string): Promise<AssessmentPage>;
   abstract detail(id: string): Promise<Assessment>;
   abstract inputs(id: string): Promise<AssessmentInputs>;

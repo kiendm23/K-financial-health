@@ -1,0 +1,16 @@
+<section class="score-card" aria-label="Kết quả sức khỏe tài chính">
+  @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
+  @else if (scores().current; as current) {
+    <div class="gauge" role="img" [attr.aria-label]="number(current.totalScore!) + ' điểm trên 100'">
+      <svg viewBox="0 0 180 180" aria-hidden="true"><circle class="track" cx="90" cy="90" r="76" />
+        <circle class="progress" cx="90" cy="90" r="76" pathLength="100" [style.opacity]="progress() ? 1 : 0" [attr.stroke-dasharray]="progress() + ' ' + (100-progress())" /></svg>
+      <div><strong>{{ number(current.totalScore!) }}</strong><span>/ 100</span></div>
+    </div>
+    <div class="score-content"><p>Chỉ số sức khỏe tài chính</p><h2>Điểm tổng</h2>
+      @if (delta(); as delta) { <span class="delta" [class.negative]="delta.startsWith('-')">{{ change(delta) }} so với lần đánh giá trước</span> }
+      <p class="context">Kỳ {{ period(current) }} · đánh giá ngày {{ current.completedAt | date:'dd/MM/yyyy' }}</p>
+      <a routerLink="/app/results" [queryParams]="{assessmentId: current.id}">Xem kết quả chi tiết <span aria-hidden="true">→</span></a>
+    </div>
+  } @else if (loading()) { <p role="status">Đang tải kết quả đánh giá…</p> }
+  @else { <div class="empty"><h2>Chưa có kết quả đánh giá</h2><p>Hoàn thành kỳ đánh giá để theo dõi chỉ số sức khỏe tài chính của bạn.</p><a routerLink="/app/assessment">Bắt đầu đánh giá <span aria-hidden="true">→</span></a></div> }
+</section>

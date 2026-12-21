@@ -6,7 +6,11 @@ export const FINANCIAL_DATA_ROUTES: Routes = [
     path: '',
     component: UserLayout,
     children: [
-      { path: '', pathMatch: 'full', redirectTo: 'financial-data' },
+      { path: '', pathMatch: 'full', redirectTo: 'overview' },
+      {
+        path: 'overview',
+        loadComponent: () => import('./presentation/pages/overview-page').then(module => module.OverviewPage),
+      },
       {
         path: 'history',
         loadComponent: () => import('./presentation/pages/assessment-history-page').then(
