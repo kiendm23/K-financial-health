@@ -55,6 +55,14 @@
           >Phiên bản mô hình</a
         >
       </div>
+      @if (auth.user()?.role === 'ROLE_ADMIN') {
+        <div class="nav-section">
+          <p class="nav-title">QUẢN TRỊ</p>
+          <a class="nav-item" routerLink="/admin/users" routerLinkActive="active" ariaCurrentWhenActive="page">
+            Quản lý tài khoản
+          </a>
+        </div>
+      }
     </nav>
   </aside>
 

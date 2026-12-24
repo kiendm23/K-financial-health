@@ -1,0 +1,83 @@
+<header class="page-heading">
+  <h1>Quản lý tài khoản</h1>
+  <button type="button" [disabled]="busy()" (click)="changePage(list()?.page ?? 0)">Làm mới</button>
+</header>
+
+<div class="accounts" [class.with-detail]="panelOpen()">
+  <section class="card list" aria-label="Danh sách tài khoản" [attr.aria-busy]="listLoading()">
+    <div class="list-toolbar">
+      <label for="account-status">Trạng thái</label>
+      <select #status id="account-status" [value]="filter()" [disabled]="busy()" (change)="changeFilter(status.value)">
+        <option value="all">Tất cả</option>
+        <option value="active">Đang hoạt động</option>
+        <option value="inactive">Đã vô hiệu hóa</option>
+      </select>
+    </div>
+    @if (listError()) {
+      <p class="message error" role="alert">{{ listError() }}</p>
+    } @else if (listLoading()) {
+      <p class="message" role="status">Đang tải danh sách tài khoản…</p>
+    } @else if (list(); as data) {
+      @if (data.content.length) {
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th scope="col">Tài khoản</th><th scope="col">Số điện thoại</th><th scope="col">Trạng thái</th>
+                <th scope="col"><span class="sr-only">Thao tác</span></th></tr>
+            </thead>
+            <tbody>
+              @for (row of data.content; track row.userId) {
+                <tr [class.selected]="row.userId === account()?.userId">
+                  <td><strong>{{ row.fullName }}</strong>@if (row.email) { <span class="email">{{ row.email }}</span> }</td>
+                  <td>{{ row.phoneNumber || '—' }}</td>
+                  <td><span class="status" [class.active]="row.active">{{ statusLabel(row.active) }}</span></td>
+                  <td class="row-action">
+                    <button type="button" [disabled]="busy()" (click)="showDetails(row.userId)"
+                      [attr.aria-label]="'Xem chi tiết tài khoản ' + row.fullName">Xem chi tiết</button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <p class="message">Không có tài khoản theo bộ lọc này.</p>
+      }
+      <footer class="pagination">
+        <span>{{ data.totalElements }} tài khoản</span>
+        @if (data.totalPages > 1) {
+          <div>
+            <button type="button" [disabled]="busy() || data.page === 0" (click)="changePage(data.page - 1)">Trước</button>
+            <span aria-label="Trang hiện tại">{{ data.page + 1 }}/{{ data.totalPages }}</span>
+            <button type="button" [disabled]="busy() || data.page + 1 >= data.totalPages" (click)="changePage(data.page + 1)">Sau</button>
+          </div>
+        }
+      </footer>
+    }
+  </section>
+
+  @if (panelOpen()) {
+    <aside class="card detail" aria-labelledby="account-details" [attr.aria-busy]="detailLoading() || saving()">
+      <header>
+        <h2 id="account-details">Chi tiết tài khoản</h2>
+        <button type="button" [disabled]="detailLoading() || saving()" (click)="closeDetails()">Đóng</button>
+      </header>
+      @if (detailLoading()) { <p class="message" role="status">Đang tải thông tin…</p> }
+      @if (detailError()) { <p class="message error" role="alert">{{ detailError() }}</p> }
+      @if (account(); as current) {
+        <dl>
+          <div><dt>Họ tên</dt><dd>{{ current.fullName }}</dd></div>
+          <div><dt>Email</dt><dd>{{ current.email || '—' }}</dd></div>
+          <div><dt>Số điện thoại</dt><dd>{{ current.phoneNumber || '—' }}</dd></div>
+          <div><dt>Ngày tạo</dt><dd>{{ current.createdAt ? (current.createdAt | date:'dd/MM/yyyy HH:mm') : '—' }}</dd></div>
+          <div><dt>Cập nhật gần nhất</dt><dd>{{ current.updatedAt ? (current.updatedAt | date:'dd/MM/yyyy HH:mm') : '—' }}</dd></div>
+          <div><dt>Trạng thái</dt><dd><span class="status" [class.active]="current.active">{{ statusLabel(current.active) }}</span></dd></div>
+        </dl>
+        <button class="primary" [class.deactivate]="current.active" type="button" [disabled]="busy()" (click)="changeStatus()">
+          {{ saving() ? 'Đang cập nhật…' : current.active ? 'Vô hiệu hóa tài khoản' : 'Kích hoạt tài khoản' }}
+        </button>
+        @if (notice()) { <p class="notice" role="status">{{ notice() }}</p> }
+      }
+    </aside>
+  }
+</div>

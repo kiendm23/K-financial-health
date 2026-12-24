@@ -4,6 +4,7 @@ import { Routes } from '@angular/router';
 import { provideFormulas } from '../scoring-configuration/formula.providers';
 import { provideIndicators } from '../scoring-configuration/indicator.providers';
 import { provideScoringConfiguration } from '../scoring-configuration/scoring-configuration.providers';
+import { userManagementGuard } from '../auth/presentation/guards/admin.guard';
 
 export const ADMIN_ROUTES: Routes = [
   {
@@ -11,6 +12,13 @@ export const ADMIN_ROUTES: Routes = [
     loadComponent: () =>
       import('./presentation/layout/admin-layout').then((module) => module.AdminLayout),
     children: [
+      {
+        path: 'users',
+        canActivate: [userManagementGuard],
+        title: 'Quản lý tài khoản | Finance App',
+        loadComponent: () =>
+          import('./presentation/pages/user-management-page').then((module) => module.UserManagementPage),
+      },
       {
         path: 'scoring-rules',
         providers: [provideScoringRules()],
