@@ -1,6 +1,7 @@
 import { AssessmentHistoryPage } from '../../domain/assessment-history';
 import { isCalendarDate } from '../../domain/financial-entry';
 import { jsonCount, jsonLong, jsonObject, jsonText } from './financial-transaction-json';
+import { assessmentGradeFromJson } from './assessment-grade-json';
 
 export function assessmentHistoryFromJson(value: unknown): AssessmentHistoryPage {
   try {
@@ -15,7 +16,8 @@ export function assessmentHistoryFromJson(value: unknown): AssessmentHistoryPage
       const totalScore = row['totalScore'] === null ? null : jsonText(row['totalScore']);
       if (totalScore !== null && (!/^\d+(?:\.\d+)?$/.test(totalScore) || Number(totalScore) > 100)) throw Error('Invalid score');
       if (row['status'] !== 'COMPLETED') throw Error('Unexpected status');
-      return { id: jsonLong(row['id']), periodStart: start, periodEnd: end, status: 'COMPLETED', completedAt, totalScore };
+      return { id: jsonLong(row['id']), periodStart: start, periodEnd: end, status: 'COMPLETED', completedAt, totalScore,
+        grade: assessmentGradeFromJson(row['grade']) };
     });
     if (new Set(content.map(row => row.id)).size !== content.length) throw Error('Duplicate assessment');
     return { content, page: jsonCount(root['page']), size: jsonCount(root['size']),

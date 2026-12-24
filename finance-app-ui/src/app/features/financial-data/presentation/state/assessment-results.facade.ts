@@ -3,7 +3,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { AuthFacade } from '../../../auth/presentation/state/auth.facade';
 import { AssessmentUseCases } from '../../application/assessment.use-cases';
-import { Assessment, AssessmentScoringResult } from '../../domain/assessment';
+import { Assessment, AssessmentRecommendation, AssessmentScoringResult } from '../../domain/assessment';
 import { assessmentFailure } from '../../infrastructure/http/http-assessment.repository';
 
 @Injectable()
@@ -19,6 +19,10 @@ export class AssessmentResultsFacade {
   readonly selectedId = signal('');
   readonly assessment = signal<Assessment | null>(null);
   readonly result = signal<AssessmentScoringResult | null>(null);
+  readonly recommendation = signal<AssessmentRecommendation | null>(null);
+  readonly recommendationLoading = signal(false);
+  readonly recommendationGenerating = signal(false);
+  readonly recommendationError = signal('');
   readonly loading = signal(false);
   readonly listLoading = signal(false);
   readonly error = signal('');
@@ -62,6 +66,10 @@ export class AssessmentResultsFacade {
     this.noScore.set(false);
     this.result.set(null);
     this.assessment.set(null);
+    this.recommendation.set(null);
+    this.recommendationLoading.set(false);
+    this.recommendationGenerating.set(false);
+    this.recommendationError.set('');
     try {
       this.initialList ??= this.loadPage(0);
       await this.initialList;
@@ -78,13 +86,51 @@ export class AssessmentResultsFacade {
       if (score.status === 'rejected') {
         if (assessmentFailure(score.reason).code === 'ASSESSMENT_SCORE_NOT_FOUND') this.noScore.set(true);
         else throw score.reason;
-      } else this.result.set(score.value);
+      } else {
+        this.result.set(score.value);
+        void this.loadRecommendation(target, request);
+      }
       return target;
     } catch (error) {
       if (this.current(request) && !await this.expired(error)) this.error.set(this.message(error));
       return null;
     } finally { if (this.current(request)) this.loading.set(false); }
   }
+  private async loadRecommendation(assessmentId: string, request: number) {
+    this.recommendationLoading.set(true);
+    try {
+      const recommendation = await this.useCases.getRecommendation(assessmentId);
+      if (this.current(request)) this.recommendation.set(recommendation);
+    } catch (error) {
+      if (!this.current(request) || assessmentFailure(error).code === 'RECOMMENDATION_NOT_FOUND') return;
+      if (!await this.expired(error) && this.current(request)) {
+        this.recommendationError.set(assessmentFailure(error).message || 'Không tải được gợi ý cải thiện.');
+      }
+    } finally {
+      if (this.current(request)) this.recommendationLoading.set(false);
+    }
+  }
+
+  async generateRecommendation() {
+    const result = this.result();
+    if (!result || this.recommendationLoading() || this.recommendationGenerating()) return;
+
+    const regenerate = this.recommendation() !== null;
+    const request = this.resultRequest;
+    this.recommendationGenerating.set(true);
+    this.recommendationError.set('');
+    try {
+      const recommendation = await this.useCases.generateRecommendation(result.assessmentId, regenerate);
+      if (this.current(request)) this.recommendation.set(recommendation);
+    } catch (error) {
+      if (this.current(request) && !await this.expired(error) && this.current(request)) {
+        this.recommendationError.set(assessmentFailure(error).message || 'Không tạo được gợi ý. Vui lòng thử lại.');
+      }
+    } finally {
+      if (this.current(request)) this.recommendationGenerating.set(false);
+    }
+  }
+
   async refresh() {
     await this.loadPage(this.page());
     if (!this.destroy.destroyed) await this.open(this.selectedId() || null, true);

@@ -7,7 +7,10 @@
       <div><strong>{{ number(current.totalScore!) }}</strong><span>/ 100</span></div>
     </div>
     <div class="score-content"><p>Chỉ số sức khỏe tài chính</p><h2>Điểm tổng</h2>
-      @if (delta(); as delta) { <span class="delta" [class.negative]="delta.startsWith('-')">{{ change(delta) }} so với lần đánh giá trước</span> }
+      <div class="score-markers">
+        @if (current.grade; as grade) { <app-assessment-grade-badge [grade]="grade" /> }
+        @if (delta(); as delta) { <span class="delta" [class.negative]="delta.startsWith('-')">{{ change(delta) }} so với lần đánh giá trước</span> }
+      </div>
       <p class="context">Kỳ {{ period(current) }} · đánh giá ngày {{ current.completedAt | date:'dd/MM/yyyy' }}</p>
       <a routerLink="/app/results" [queryParams]="{assessmentId: current.id}">Xem kết quả chi tiết <span aria-hidden="true">→</span></a>
     </div>

@@ -17,3 +17,20 @@ label { display: grid; gap: 8px; font-size: 12px; font-weight: 500; flex: 1; }
 .loading { display: flex; align-items: center; justify-content: center; padding: 36px; gap: 12px; color: #617086; font-size: 13px; }
 .loading span { width: 18px; height: 18px; border: 2px solid #d5e9e5; border-top-color: #0f766e; border-radius: 50%; animation: spin 1s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
+.recommendations { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.recommendation-card { min-width: 0; padding: 20px; border: 1px solid #e0e5ec; border-radius: 16px; background: white; }
+.recommendation-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.recommendation-heading h2 { margin: 0; font-size: 18px; }
+.recommendation-card > p { margin: 12px 0 0; line-height: 1.65; }
+.recommendation-card .button { margin-top: 12px; }
+.recommendation-explanation { color: #34445a; }
+.recommendation-source { padding: 4px 8px; border-radius: 20px; background: #eef1f5; color: #405469; font-size: 12px; }
+.recommendation-list { display: grid; gap: 10px; margin: 12px 0 0; padding: 0; list-style: none; }
+.recommendation-item { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; padding: 12px; border-radius: 10px; background: #f4f6f8; }
+.recommendation-number { display: grid; place-items: center; width: 25px; height: 25px; border-radius: 50%; border: 1px solid #e0e5ec; background: white; font-size: 12px; }
+.recommendation-item h3 { margin: 0 0 4px; color: #0f615a; font-size: 14px; }
+.recommendation-item p { margin: 0; color: #34445a; line-height: 1.55; }
+.recommendation-card .recommendation-scope { font-size: 12px; color: #617086; }
+@media (max-width: 760px) {
+  .recommendations { grid-template-columns: minmax(0, 1fr); }
+}

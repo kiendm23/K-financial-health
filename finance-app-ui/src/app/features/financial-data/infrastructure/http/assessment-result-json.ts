@@ -1,6 +1,7 @@
 import { AssessmentScoringResult, CriterionScoringResult, IndicatorScoringResult } from '../../domain/assessment';
 import { isCalendarDate } from '../../domain/financial-entry';
 import { jsonLong, jsonObject, jsonText } from './financial-transaction-json';
+import { assessmentGradeFromJson } from './assessment-grade-json';
 
 function decimal(value: unknown): string {
   const text = jsonText(value);
@@ -47,6 +48,7 @@ export function assessmentResultFromJson(value: unknown, id: string): Assessment
     if (assessmentId !== id || !isCalendarDate(completedAt.slice(0, 10)) ||
       !/^\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d{1,9})?$/.test(completedAt)) throw Error('Invalid result');
     return { assessmentId, completedAt, totalScore: bounded(row['totalScore'], 100),
+      grade: assessmentGradeFromJson(row['grade']),
       criteria: unique(row['criteria'], criterion, item => item.modelCriterionId) };
   } catch { throw Error('Dữ liệu kết quả trả về không hợp lệ. Vui lòng tải lại.'); }
 }

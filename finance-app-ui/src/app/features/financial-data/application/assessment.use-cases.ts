@@ -28,4 +28,8 @@ export class AssessmentUseCases {
   capture(id: string, revision: string) { return this.repository.capture(id, revision); }
   score(id: string) { return this.repository.score(id); }
   scoreResult(id: string) { return this.repository.scoreResult(id); }
+  getRecommendation(id: string) { return this.repository.getRecommendation(id); }
+  generateRecommendation(id: string, regenerate = false) {
+    return this.repository.generateRecommendation(id, regenerate);
+  }
 }

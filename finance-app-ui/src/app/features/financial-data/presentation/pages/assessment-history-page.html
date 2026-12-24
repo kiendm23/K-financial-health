@@ -16,7 +16,10 @@
             [attr.aria-label]="'Chọn kỳ ' + period(row) + ' để so sánh'" (change)="state.toggle(row)"></td>
           <td class="period">{{ period(row) }}</td>
           <td>@if (row.completedAt) { {{ row.completedAt | date:'dd/MM/yyyy' }}<span class="time">{{ row.completedAt | date:'HH:mm:ss' }}</span> } @else { — }</td>
-          <td class="score"><strong>{{ row.totalScore === null ? '—' : number(row.totalScore) }}</strong></td>
+          <td class="score">
+            <strong>{{ row.totalScore === null ? '—' : number(row.totalScore) }}</strong>
+            @if (row.grade; as grade) { <app-assessment-grade-badge [grade]="grade" /> }
+          </td>
           <td class="detail"><a routerLink="/app/results" [queryParams]="{assessmentId: row.id}" [attr.aria-label]="'Xem chi tiết kỳ ' + period(row)">Xem chi tiết</a></td>
         </tr>
       } @empty {

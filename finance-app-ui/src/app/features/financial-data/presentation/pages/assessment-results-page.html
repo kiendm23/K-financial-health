@@ -36,6 +36,48 @@
   @if (state.result(); as result) {
     <app-assessment-result-summary [result]="result" [assessment]="state.assessment()" />
     <app-assessment-result-criteria [result]="result" />
+    <section class="recommendations" aria-label="Diễn giải và gợi ý cải thiện"
+             [attr.aria-busy]="state.recommendationLoading() || state.recommendationGenerating()">
+      <article class="recommendation-card">
+        <header class="recommendation-heading">
+          <h2>Giải thích kết quả</h2>
+        </header>
+        @if (state.recommendation(); as recommendation) {
+          <p class="recommendation-explanation">{{ recommendation.explanation }}</p>
+        } @else if (state.recommendationLoading()) {
+          <p role="status">Đang tải phần giải thích và gợi ý…</p>
+        }
+        @if (!state.recommendationLoading()) {
+          <button type="button" class="button" [disabled]="state.recommendationGenerating()"
+                  (click)="state.generateRecommendation()">
+            {{ state.recommendationGenerating() ? 'Đang tạo gợi ý…' : state.recommendation() ? 'Tạo lại' : 'Tạo gợi ý' }}
+          </button>
+        }
+        @if (state.recommendationError()) {
+          <p class="message error" role="alert">{{ state.recommendationError() }}</p>
+        }
+      </article>
+      <article class="recommendation-card">
+        <header class="recommendation-heading">
+          <h2>Gợi ý cải thiện</h2>
+          @if (state.recommendation()) { <span class="recommendation-source">Do AI gợi ý</span> }
+        </header>
+        @if (state.recommendation(); as recommendation) {
+          <ol class="recommendation-list" role="list">
+            @for (item of recommendation.recommendations; track $index) {
+              <li class="recommendation-item">
+                <span aria-hidden="true" class="recommendation-number">{{ $index + 1 }}</span>
+                <div>
+                  <h3>{{ item.title }}</h3>
+                  <p>{{ item.action }}</p>
+                </div>
+              </li>
+            }
+          </ol>
+          <p class="recommendation-scope">Các gợi ý nằm trong phạm vi tiêu chí của kỳ đánh giá.</p>
+        }
+      </article>
+    </section>
   } @else if (!state.loading() && !state.error() && !state.listError()) {
     <section class="empty">
       <span class="empty-icon"><app-finance-icon name="chart" /></span>

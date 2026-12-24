@@ -16,11 +16,23 @@ export interface AssessmentInputs {
   inputRevision?: string;
 }
 export interface AssessmentPage { content: Assessment[]; totalPages: string; }
+export interface AssessmentGrade {
+  code: string;
+  label: string;
+}
 export interface AssessmentScoringResult {
   assessmentId: string;
   completedAt: string;
   totalScore: string;
+  grade: AssessmentGrade | null;
   criteria: CriterionScoringResult[];
+}
+export interface AssessmentRecommendation {
+  id: string;
+  assessmentId: string;
+  completedAt: string;
+  explanation: string;
+  recommendations: { title: string; reason: string; action: string }[];
 }
 export interface CriterionScoringResult {
   modelCriterionId: string;
@@ -50,4 +62,6 @@ export abstract class AssessmentRepository {
   abstract capture(id: string, revision: string): Promise<AssessmentInputs>;
   abstract score(id: string): Promise<AssessmentScoringResult>;
   abstract scoreResult(id: string): Promise<AssessmentScoringResult>;
+  abstract getRecommendation(id: string): Promise<AssessmentRecommendation>;
+  abstract generateRecommendation(id: string, regenerate?: boolean): Promise<AssessmentRecommendation>;
 }

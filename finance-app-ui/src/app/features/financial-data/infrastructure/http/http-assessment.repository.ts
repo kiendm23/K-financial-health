@@ -2,9 +2,12 @@ import { HttpClient, HttpErrorResponse, HttpHeaders } from '@angular/common/http
 import { inject, Injectable } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { API_BASE_URL } from '../../../../core/config/api.config';
-import { Assessment, AssessmentInputs, AssessmentMonth, AssessmentPage, AssessmentRepository, AssessmentScoringResult } from '../../domain/assessment';
+import {
+  Assessment, AssessmentInputs, AssessmentMonth, AssessmentPage,
+  AssessmentRecommendation, AssessmentRepository,
+} from '../../domain/assessment';
 import { moneyDecimal, moneyMinor } from '../../domain/money';
-import { decodeFinancialJson, jsonLong } from './financial-transaction-json';
+import { decodeFinancialJson, jsonLong, jsonObject, jsonText } from './financial-transaction-json';
 import { assessmentResultFromJson } from './assessment-result-json';
 import { assessmentHistoryFromJson } from './assessment-history-json';
 
@@ -65,5 +68,30 @@ export class HttpAssessmentRepository extends AssessmentRepository {
   }
   async scoreResult(id: string) {
     return assessmentResultFromJson(await this.request<unknown>('GET', '/' + this.id(id) + '/score'), id);
+  }
+  getRecommendation(id: string) { return this.recommendation('GET', id); }
+  generateRecommendation(id: string, regenerate = false) { return this.recommendation('POST', id, regenerate); }
+  private async recommendation(method: 'GET' | 'POST', id: string, regenerate = false): Promise<AssessmentRecommendation> {
+    const path = '/' + this.id(id) + '/recommendations' + (regenerate ? '?regenerate=true' : '');
+    const result = await this.request<unknown>(method, path);
+    try {
+      const dto = jsonObject(result);
+      const assessmentId = jsonLong(dto['assessmentId']);
+      const suggestions = dto['recommendations'];
+      if (assessmentId !== id || !Array.isArray(suggestions) || suggestions.length === 0)
+        throw Error('Invalid recommendation');
+      return {
+        id: jsonLong(dto['id']),
+        assessmentId,
+        completedAt: jsonText(dto['completedAt']),
+        explanation: jsonText(dto['explanation']),
+        recommendations: suggestions.map(value => {
+          const item = jsonObject(value);
+          return { title: jsonText(item['title']), reason: jsonText(item['reason']), action: jsonText(item['action']) };
+        }),
+      };
+    } catch {
+      throw Error('Không đọc được gợi ý cải thiện. Vui lòng thử lại.');
+    }
   }
 }

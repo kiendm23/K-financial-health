@@ -2,9 +2,11 @@ import { Component, computed, input } from '@angular/core';
 import { Assessment, AssessmentScoringResult } from '../../domain/assessment';
 import { dateLabel } from '../../domain/financial-entry';
 import { resultNumber } from './assessment-result-format';
+import { AssessmentGradeBadge } from './assessment-grade-badge';
 
 @Component({
   selector: 'app-assessment-result-summary',
+  imports: [AssessmentGradeBadge],
   templateUrl: './assessment-result-summary.html',
   styleUrl: './assessment-result-summary.scss',
 })

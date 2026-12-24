@@ -11,6 +11,7 @@ circle { fill: none; stroke-width: 14; }
 p { margin: 0; }
 h2 { margin: 10px 0; font-size: 25px; letter-spacing: -.5px; }
 .context { margin-top: 12px; font-size: 12px; }
+.score-markers { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .delta { display: inline-block; color: #0f766e; background: #e5f4f1; padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 500; line-height: 1.6; }
 .delta.negative { background: #fff0ee; color: #a12d23; }
 a { display: inline-block; margin-top: 18px; color: #0f766e; font-size: 13px; font-weight: 600; text-decoration: none; }

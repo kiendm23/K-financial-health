@@ -1,8 +1,9 @@
-import { Assessment, AssessmentScoringResult } from './assessment';
+import { Assessment, AssessmentGrade, AssessmentScoringResult } from './assessment';
 
 export interface AssessmentHistoryEntry extends Assessment {
   completedAt: string | null;
   totalScore: string | null;
+  grade: AssessmentGrade | null;
 }
 export interface AssessmentHistoryPage {
   content: AssessmentHistoryEntry[];

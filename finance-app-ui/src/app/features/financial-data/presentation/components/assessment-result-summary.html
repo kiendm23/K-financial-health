@@ -9,7 +9,11 @@
   <div class="score-heading">
     <p>Chỉ số sức khỏe tài chính</p>
     <h2>Điểm tổng</h2>
-    <span class="badge">Đã hoàn thành</span>
+    @if (result().grade; as grade) {
+      <app-assessment-grade-badge [grade]="grade" />
+    } @else {
+      <span class="badge">Đã hoàn thành</span>
+    }
   </div>
   <div class="highlights">
     <article><p>Điểm tiêu chí cao nhất</p><strong>{{ highest() }}</strong></article>

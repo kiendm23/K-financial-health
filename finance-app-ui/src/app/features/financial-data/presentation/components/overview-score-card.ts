@@ -5,10 +5,11 @@ import { OverviewScores } from '../../domain/overview';
 import { scoreDifference } from '../../domain/assessment-history';
 import { historyChange, historyPeriod } from './assessment-history-format';
 import { resultNumber } from './assessment-result-format';
+import { AssessmentGradeBadge } from './assessment-grade-badge';
 
 @Component({
   selector: 'app-overview-score-card',
-  imports: [DatePipe, RouterLink],
+  imports: [DatePipe, RouterLink, AssessmentGradeBadge],
   templateUrl: './overview-score-card.html',
   styleUrl: './overview-score-card.scss',
 })

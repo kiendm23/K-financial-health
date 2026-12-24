@@ -15,6 +15,7 @@ th { background: #f6f7f9; color: #617086; font-size: 12px; font-weight: 500; }
 th:first-child { width: 100px; white-space: nowrap; }
 .score { text-align: right; }
 .score strong { font-size: 17px; font-weight: 600; }
+.score app-assessment-grade-badge { display: block; margin-top: 5px; }
 .detail { text-align: right; }
 .detail a { color: #0f766e; font-weight: 600; text-decoration: none; }
 .detail a:hover { text-decoration: underline; }

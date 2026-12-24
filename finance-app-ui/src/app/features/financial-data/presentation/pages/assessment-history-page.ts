@@ -10,10 +10,11 @@ import { AssessmentHistoryComparison } from '../components/assessment-history-co
 import { FinanceIcon } from '../components/finance-icon';
 import { historyPeriod } from '../components/assessment-history-format';
 import { resultNumber } from '../components/assessment-result-format';
+import { AssessmentGradeBadge } from '../components/assessment-grade-badge';
 
 @Component({
   selector: 'app-assessment-history-page',
-  imports: [DatePipe, RouterLink, AssessmentHistoryChart, AssessmentHistoryComparison, FinanceIcon],
+  imports: [DatePipe, RouterLink, AssessmentHistoryChart, AssessmentHistoryComparison, FinanceIcon, AssessmentGradeBadge],
   providers: [AssessmentUseCases, AssessmentHistoryFacade, { provide: AssessmentRepository, useClass: HttpAssessmentRepository }],
   templateUrl: './assessment-history-page.html',
   styleUrl: './assessment-history-page.scss',
