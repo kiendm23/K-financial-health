@@ -166,6 +166,7 @@
   @if (mode() === 'create') {
     <app-formula-form
       [source]="source()"
+      [existing]="data.formulas()"
       [version]="initialVersion()"
       [resetKey]="formRevision()"
       [busy]="data.saving()"

@@ -17,7 +17,12 @@ public record ScoringConfiguration(long modelVersionId, List<Criterion> criteria
     }
 
     public record Indicator(long modelIndicatorId, String code, String unit, long formulaId, int formulaVersion,
-                            String formulaImplementationKey, Rule scoringRule) {
+                            String formulaImplementationKey, Rule scoringRule,
+                            String formulaExpression, boolean arithmeticExpression) {
+        public Indicator(long modelIndicatorId, String code, String unit, long formulaId, int formulaVersion,
+                         String formulaImplementationKey, Rule scoringRule) {
+            this(modelIndicatorId, code, unit, formulaId, formulaVersion, formulaImplementationKey, scoringRule, null, false);
+        }
     }
 
     public record Rule(long scoringRuleId, int version, String ruleType, String implementationKey, List<Point> points,

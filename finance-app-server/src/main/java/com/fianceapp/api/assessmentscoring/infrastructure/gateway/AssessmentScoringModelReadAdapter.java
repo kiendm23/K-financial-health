@@ -1,5 +1,6 @@
 package com.fianceapp.api.assessmentscoring.infrastructure.gateway;
 
+import com.fianceapp.api.common.formula.FormulaExpressionContract;
 import com.fianceapp.api.assessmentscoring.application.exception.ScoringConfigurationUnavailableException;
 import com.fianceapp.api.assessmentscoring.application.gateway.AssessmentScoringModelGateway;
 import com.fianceapp.api.assessmentscoring.domain.model.ScoringConfiguration;
@@ -65,7 +66,8 @@ public class AssessmentScoringModelReadAdapter implements AssessmentScoringModel
         var indicator = row.indicator();
         var formula = row.formula();
         return new ScoringConfiguration.Indicator(row.id(), normalizeCode(indicator.code()), indicator.unit().strip(),
-                row.formulaId(), formula.version(), formula.implementationKey(), toRule(rule));
+                row.formulaId(), formula.version(), formula.implementationKey(), toRule(rule),
+                formula.expression(), FormulaExpressionContract.enabled(formula.inputSchema()));
     }
 
     private static ScoringConfiguration.Rule toRule(RuleDefinition rule) {

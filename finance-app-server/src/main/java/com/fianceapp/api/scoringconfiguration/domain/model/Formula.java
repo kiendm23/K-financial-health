@@ -1,5 +1,6 @@
 package com.fianceapp.api.scoringconfiguration.domain.model;
 
+import com.fianceapp.api.common.formula.FormulaExpressionContract;
 import lombok.Getter;
 
 import java.util.Collections;
@@ -38,6 +39,7 @@ public final class Formula {
         this.implementationKey = requireText(implementationKey, "Mã xử lý công thức", 100);
         FormulaImplementationKey.requireKnown(this.implementationKey);
         this.inputSchema = copyInputSchema(inputSchema);
+        FormulaExpressionContract.validate(this.expression, this.inputSchema);
         this.description = description;
     }
 

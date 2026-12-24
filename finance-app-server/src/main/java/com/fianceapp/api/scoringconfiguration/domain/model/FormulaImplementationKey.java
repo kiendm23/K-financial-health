@@ -2,7 +2,7 @@ package com.fianceapp.api.scoringconfiguration.domain.model;
 
 import java.util.Arrays;
 
-/** Danh mục khóa cấu hình; bộ thực thi sẽ được nối vào luồng đánh giá. */
+/** Identifies the compatible indicator; arithmetic formulas opt in through their input schema. */
 public enum FormulaImplementationKey {
     SAVING_RATE_V1("SR", "PERCENT"),
     DEFICIT_MONTH_RATE_V1("DR", "PERCENT"),

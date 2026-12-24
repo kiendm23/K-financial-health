@@ -1,5 +1,7 @@
 package com.fianceapp.api.assessmentscoring.domain.service;
 
+import com.fianceapp.api.common.formula.ArithmeticExpression;
+import com.fianceapp.api.common.formula.FormulaExpressionContract;
 import com.fianceapp.api.assessmentscoring.domain.model.IndicatorValue;
 import com.fianceapp.api.assessmentscoring.domain.model.PeriodFinancialTotals;
 import com.fianceapp.api.assessmentscoring.domain.model.ScoringConfiguration.Indicator;
@@ -9,6 +11,7 @@ import com.fianceapp.api.assessmentscoring.domain.model.ScoringInputs.Bill;
 import java.math.BigDecimal;
 import java.math.MathContext;
 import java.time.LocalDate;
+import java.util.HashMap;
 
 public final class IndicatorValueCalculator {
     private static final BigDecimal HUNDRED = BigDecimal.valueOf(100);
@@ -18,6 +21,17 @@ public final class IndicatorValueCalculator {
     }
 
     public static IndicatorValue calculate(Indicator indicator, ScoringInputs inputs, PeriodFinancialTotals totals) {
+        if (indicator.arithmeticExpression()) {
+            var expression = ArithmeticExpression.parse(indicator.formulaExpression());
+            var values = new HashMap<String, BigDecimal>();
+            BigDecimal result = expression.evaluate(name -> {
+                if (!FormulaExpressionContract.VARIABLES.contains(name)) {
+                    throw new IllegalArgumentException("Đầu vào không được hỗ trợ: " + name);
+                }
+                return values.computeIfAbsent(name, key -> resolveVariable(key, inputs, totals));
+            });
+            return new IndicatorValue(indicator.modelIndicatorId(), result);
+        }
         String implementationKey = indicator.formulaImplementationKey();
         BigDecimal numericValue = switch (implementationKey) {
             case "SAVING_RATE_V1" -> savingRate(totals);
@@ -74,6 +88,16 @@ public final class IndicatorValueCalculator {
     }
 
     private static BigDecimal onTimePaymentRate(ScoringInputs inputs) {
+        BillCounts counts = billCounts(inputs);
+        if (counts.due() == 0) {
+            throw new IllegalArgumentException("Cần ít nhất một hóa đơn đã đến hạn trong kỳ để tính OTR");
+        }
+        return percentage(BigDecimal.valueOf(counts.onTime()), BigDecimal.valueOf(counts.due()));
+    }
+
+    private record BillCounts(int onTime, int due) {}
+
+    private static BillCounts billCounts(ScoringInputs inputs) {
         LocalDate cutoffDate = inputs.dataCutoffAt().toLocalDate();
         int dueBillCount = 0;
         int onTimeBillCount = 0;
@@ -92,10 +116,7 @@ public final class IndicatorValueCalculator {
                 onTimeBillCount++;
             }
         }
-        if (dueBillCount == 0) {
-            throw new IllegalArgumentException("Cần ít nhất một hóa đơn đã đến hạn trong kỳ để tính OTR");
-        }
-        return percentage(BigDecimal.valueOf(onTimeBillCount), BigDecimal.valueOf(dueBillCount));
+        return new BillCounts(onTimeBillCount, dueBillCount);
     }
 
     private static boolean isPaidOnTime(Bill bill, LocalDate cutoffDate) {
@@ -119,13 +140,18 @@ public final class IndicatorValueCalculator {
     }
 
     private static BigDecimal incomeVariationCoefficient(PeriodFinancialTotals totals) {
-        BigDecimal monthCount = BigDecimal.valueOf(requireMonthCount(totals));
         BigDecimal totalIncome = totals.totalIncome();
         if (totalIncome == null || totalIncome.signum() <= 0) {
             throw new IllegalArgumentException("Thu nhập bình quân theo tháng phải lớn hơn 0 để tính CVI");
         }
 
-        BigDecimal meanMonthlyIncome = totalIncome.divide(monthCount, CALCULATION_PRECISION);
+        BigDecimal meanMonthlyIncome = average(totalIncome, totals);
+        return percentage(incomeStandardDeviation(totals), meanMonthlyIncome);
+    }
+
+    private static BigDecimal incomeStandardDeviation(PeriodFinancialTotals totals) {
+        BigDecimal monthCount = BigDecimal.valueOf(requireMonthCount(totals));
+        BigDecimal meanMonthlyIncome = average(totals.totalIncome(), totals);
         BigDecimal sumSquaredDeviations = BigDecimal.ZERO;
         for (BigDecimal income : totals.monthlyIncomeAmounts()) {
             BigDecimal deviation = income.subtract(meanMonthlyIncome);
@@ -134,7 +160,33 @@ public final class IndicatorValueCalculator {
 
         BigDecimal variance = sumSquaredDeviations.divide(monthCount, CALCULATION_PRECISION);
         BigDecimal standardDeviation = variance.sqrt(CALCULATION_PRECISION);
-        return percentage(standardDeviation, meanMonthlyIncome);
+        return standardDeviation;
+    }
+
+    private static BigDecimal average(BigDecimal amount, PeriodFinancialTotals totals) {
+        return amount.divide(BigDecimal.valueOf(requireMonthCount(totals)), CALCULATION_PRECISION);
+    }
+
+    private static BigDecimal resolveVariable(String name, ScoringInputs inputs, PeriodFinancialTotals totals) {
+        return switch (name) {
+            case "totalIncome" -> totals.totalIncome();
+            case "totalExpense" -> totals.totalExpense();
+            case "totalEssentialExpense" -> totals.totalEssentialExpense();
+            case "monthCount" -> BigDecimal.valueOf(requireMonthCount(totals));
+            case "deficitMonthCount" -> BigDecimal.valueOf(totals.deficitMonthCount());
+            case "availableReserveAmount" -> {
+                if (inputs.availableReserveAmount() == null || inputs.availableReserveAmount().signum() < 0) {
+                    throw new IllegalArgumentException("Cần số dư quỹ dự phòng từ 0 trở lên");
+                }
+                yield inputs.availableReserveAmount();
+            }
+            case "averageEssentialExpense" -> average(totals.totalEssentialExpense(), totals);
+            case "meanMonthlyIncome" -> average(totals.totalIncome(), totals);
+            case "incomeStandardDeviation" -> incomeStandardDeviation(totals);
+            case "onTimePaidBillCount", "onTimeFullyPaidBillCount" -> BigDecimal.valueOf(billCounts(inputs).onTime());
+            case "eligibleBillCount", "dueBillCount" -> BigDecimal.valueOf(billCounts(inputs).due());
+            default -> throw new IllegalArgumentException("Đầu vào không được hỗ trợ: " + name);
+        };
     }
 
     private static BigDecimal percentage(BigDecimal numerator, BigDecimal denominator) {

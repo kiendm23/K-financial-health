@@ -1,3 +1,4 @@
+import { validateExpressionContract } from '../../domain/models/formula-expression';
 import { FormulaError } from '../../domain/errors/formula-error';
 import {
   CreateFormulaInput,
@@ -29,12 +30,14 @@ export class CreateFormulaUseCase {
     if (!(FORMULA_IMPLEMENTATION_KEYS as readonly string[]).includes(input.implementationKey)) {
       throw new FormulaError('INVALID_IMPLEMENTATION', 'Vui lòng chọn bộ xử lý được hỗ trợ.');
     }
+    const inputSchema = validateFormulaSchema(input.inputSchema);
+    validateExpressionContract(input.expression, inputSchema);
     return this.repository.create({
       code,
       version: input.version,
       expression: input.expression.trim(),
       implementationKey: input.implementationKey,
-      inputSchema: validateFormulaSchema(input.inputSchema),
+      inputSchema,
       description: input.description?.trim() || null,
     });
   }

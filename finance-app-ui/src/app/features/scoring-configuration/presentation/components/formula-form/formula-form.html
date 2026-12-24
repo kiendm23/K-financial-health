@@ -1,8 +1,11 @@
 <section class="form-card" aria-labelledby="formula-form-title" [attr.aria-busy]="busy()">
   <header class="card-heading">
-    <h2 id="formula-form-title">
-      {{ source() ? 'Tạo phiên bản công thức mới' : 'Tạo công thức' }}
-    </h2>
+    <div>
+      <h2 id="formula-form-title">
+        {{ source() ? 'Tạo phiên bản công thức mới' : 'Tạo công thức' }}
+      </h2>
+      <p>Chọn dữ liệu và phép tính để ghép công thức của bạn.</p>
+    </div>
     <button
       type="button"
       class="close-button"
@@ -13,137 +16,324 @@
       ×
     </button>
   </header>
-  <form #formElement [formGroup]="form" (ngSubmit)="submit(formElement)" novalidate>
+  <form #formElement [formGroup]="form" (ngSubmit)="submit(formElement, editorElement)" novalidate>
     <fieldset [disabled]="busy() || blocked()">
-      <div class="field-row">
-        <div class="field">
-          <label for="formula-code">Mã công thức</label>
-          <input
-            id="formula-code"
-            name="code"
-            type="text"
-            autocomplete="off"
-            formControlName="code"
-            [class.invalid]="fieldError('code')"
-            [attr.aria-invalid]="!!fieldError('code')"
-            [attr.aria-describedby]="fieldError('code') ? 'formula-code-error' : null"
-          />
-          @if (fieldError('code'); as message) {
-            <p class="field-error" id="formula-code-error">{{ message }}</p>
-          }
-        </div>
-        <div class="field">
-          <label for="formula-version">Phiên bản công thức</label>
-          <input
-            id="formula-version"
-            name="version"
-            type="number"
-            min="1"
-            [max]="maximumVersion"
-            step="1"
-            formControlName="version"
-            [class.invalid]="fieldError('version')"
-            [attr.aria-invalid]="!!fieldError('version')"
-            [attr.aria-describedby]="fieldError('version') ? 'formula-version-error' : null"
-          />
-          @if (fieldError('version'); as message) {
-            <p class="field-error" id="formula-version-error">{{ message }}</p>
-          }
-        </div>
-      </div>
       <div class="field">
-        <label for="formula-implementation">Bộ xử lý</label>
-        <div class="select-wrapper">
-          <select
-            id="formula-implementation"
-            name="implementationKey"
-            formControlName="implementationKey"
-            [class.invalid]="fieldError('implementationKey')"
-            [attr.aria-invalid]="!!fieldError('implementationKey')"
-            [attr.aria-describedby]="
-              fieldError('implementationKey') ? 'formula-implementation-error' : null
-            "
-          >
-            <option value="" disabled>Chọn bộ xử lý</option>
-            @for (item of implementations; track item.key) {
-              <option [value]="item.key">{{ item.label }}</option>
-            }
-          </select>
-        </div>
+        <label for="formula-implementation">Bạn muốn tính đại lượng nào?</label>
+        <select
+          #typeElement
+          id="formula-implementation"
+          [value]="form.controls.implementationKey.value"
+          (change)="chooseType(typeElement.value)"
+          [attr.aria-invalid]="!!fieldError('implementationKey')"
+          [attr.aria-describedby]="fieldError('implementationKey') ? 'formula-type-error' : null"
+        >
+          <option value="" disabled>Chọn đại lượng cần tính</option>
+          @for (item of templates; track item.key) {
+            <option [value]="item.key">{{ item.label }}</option>
+          }
+        </select>
         @if (fieldError('implementationKey'); as message) {
-          <p class="field-error" id="formula-implementation-error">{{ message }}</p>
+          <p class="field-error" id="formula-type-error">{{ message }}</p>
         }
       </div>
-      <div class="field">
-        <label for="formula-expression">Biểu thức</label>
-        <textarea
-          #expressionElement
-          id="formula-expression"
-          name="expression"
-          rows="4"
-          formControlName="expression"
-          spellcheck="false"
-          [class.invalid]="fieldError('expression')"
-          [attr.aria-invalid]="!!fieldError('expression')"
-          [attr.aria-describedby]="fieldError('expression') ? 'formula-expression-error' : null"
-        ></textarea>
-        @if (fieldError('expression'); as message) {
-          <p class="field-error" id="formula-expression-error">{{ message }}</p>
-        }
-        @if (variables().length) {
-          <div class="variable-buttons" role="group" aria-label="Chèn biến đầu vào">
-            @for (variable of variables(); track variable) {
+      <section class="builder" aria-labelledby="formula-builder-title">
+        <header class="section-heading">
+          <h3 id="formula-builder-title">Ghép công thức</h3>
+          @if (template(); as item) {
+            <span class="unit">{{ item.unit === 'PERCENT' ? 'Đơn vị: %' : 'Đơn vị: tháng' }}</span>
+          }
+        </header>
+        <p class="hint" id="editor-help">
+          Bấm dữ liệu hoặc phép tính để chèn. Bấm vào khoảng giữa các thành phần để chọn vị trí
+          chèn.
+        </p>
+        <div
+          #editorElement
+          class="expression-editor"
+          tabindex="0"
+          role="group"
+          aria-label="Công thức đang ghép"
+          aria-describedby="editor-help expression-feedback"
+          (keydown)="editorKey($event)"
+        >
+          @if (legacyOnly()) {
+            <p class="empty-preview">
+              Công thức gốc được giữ nguyên. Chọn “Ghép lại từ đầu” để tạo cách tính mới.
+            </p>
+          } @else {
+            <button
+              type="button"
+              class="insert-point"
+              [class.current]="cursor() === 0"
+              aria-label="Chèn ở đầu công thức"
+              [attr.aria-pressed]="cursor() === 0"
+              (click)="moveCursor(0)"
+            >
+              │
+            </button>
+            @for (token of tokens(); track $index) {
+              <span
+                class="expression-token"
+                [class.variable-token]="token.kind === 'variable'"
+                [class.number-token]="token.kind === 'number'"
+                >{{ tokenLabel(token) }}</span
+              >
               <button
                 type="button"
-                [title]="'Chèn ' + variable"
-                (click)="insertVariable(variable, expressionElement)"
+                class="insert-point"
+                [class.current]="cursor() === $index + 1"
+                [attr.aria-label]="'Chèn sau thành phần ' + ($index + 1)"
+                [attr.aria-pressed]="cursor() === $index + 1"
+                (click)="moveCursor($index + 1)"
               >
-                {{ variable }}
+                │
               </button>
             }
+            @if (!tokens().length) {
+              <span class="empty-preview">Bắt đầu bằng một dữ liệu, một số hoặc dấu mở ngoặc…</span>
+            }
+          }
+        </div>
+        <p
+          id="expression-feedback"
+          class="hint"
+          [class.field-error]="submitted() && !preserveSource() && !analysis().parsed"
+        >
+          {{
+            preserveSource()
+              ? 'Đang giữ nguyên cấu hình từ phiên bản gốc.'
+              : analysis().parsed
+                ? 'Công thức đã đủ thành phần.'
+                : tokens().length
+                  ? analysis().message
+                  : 'Công thức chưa có nội dung.'
+          }}
+        </p>
+        <div class="editor-actions">
+          <button type="button" class="small-button" [disabled]="!past().length" (click)="undo()">
+            Hoàn tác
+          </button>
+          <button type="button" class="small-button" [disabled]="!future().length" (click)="redo()">
+            Làm lại
+          </button>
+          <button
+            type="button"
+            class="small-button"
+            [disabled]="cursor() === 0 || legacyOnly()"
+            (click)="removeToken()"
+          >
+            Xóa trước vị trí chèn
+          </button>
+          <button
+            type="button"
+            class="text-button"
+            [disabled]="!template()"
+            (click)="requestAction('sample')"
+          >
+            Dùng mẫu tham khảo
+          </button>
+          <button
+            type="button"
+            class="text-button"
+            [disabled]="!tokens().length && !legacyOnly()"
+            (click)="requestAction('clear')"
+          >
+            Ghép lại từ đầu
+          </button>
+        </div>
+        @if (pendingAction(); as action) {
+          <section class="confirmation" aria-labelledby="replace-formula-title">
+            <h3 id="replace-formula-title">
+              {{ action === 'sample' ? 'Thay bằng mẫu tham khảo?' : 'Xóa công thức để ghép lại?' }}
+            </h3>
+            <p>
+              Mã quản lý, phiên bản và mô tả được giữ nguyên. Bạn có thể hoàn tác sau khi thay đổi.
+            </p>
+            <div class="editor-actions">
+              <button type="button" class="small-button" (click)="cancelAction()">
+                Giữ hiện tại</button
+              ><button type="button" class="small-button confirm-button" (click)="confirmAction()">
+                Xác nhận
+              </button>
+            </div>
+          </section>
+        }
+        @if (editorFeedback()) {
+          <p class="field-error" role="alert">{{ editorFeedback() }}</p>
+        }
+      </section>
+
+      <section class="ingredients" aria-labelledby="formula-ingredients-title">
+        <h3 id="formula-ingredients-title">1. Chọn dữ liệu</h3>
+        <p class="hint">
+          Mỗi dữ liệu đại diện cho một số liệu của kỳ đánh giá. Rê chuột lên tên để xem ý nghĩa.
+        </p>
+        @for (group of groups; track group.label) {
+          <div class="ingredient-group">
+            <h4>{{ group.label }}</h4>
+            <div class="variable-buttons">
+              @for (variable of group.variables; track variable.name) {
+                <button
+                  type="button"
+                  [disabled]="legacyOnly()"
+                  [title]="variable.description"
+                  (click)="insertVariable(variable.name, editorElement)"
+                >
+                  {{ variable.label }}
+                </button>
+              }
+            </div>
           </div>
         }
-      </div>
-      <div class="field">
-        <label for="formula-input-schema">Cấu trúc đầu vào (JSON)</label>
-        <textarea
-          id="formula-input-schema"
-          name="inputSchema"
-          rows="10"
-          formControlName="inputSchema"
-          spellcheck="false"
-          [class.invalid]="fieldError('inputSchema')"
-          [attr.aria-invalid]="!!fieldError('inputSchema')"
-          [attr.aria-describedby]="fieldError('inputSchema') ? 'formula-schema-error' : null"
-        ></textarea>
-        @if (fieldError('inputSchema'); as message) {
-          <p class="field-error" id="formula-schema-error">{{ message }}</p>
-        }
-        <div class="schema-actions">
-          <button type="button" (click)="formatSchema(true)">Định dạng JSON</button>
-          <button type="button" (click)="formatSchema(false)">Kiểm tra JSON</button>
+      </section>
+      <section class="ingredients" aria-labelledby="formula-operations-title">
+        <h3 id="formula-operations-title">2. Chọn phép tính</h3>
+        <div class="operation-buttons">
+          @for (operation of operations; track operation.value) {
+            <button
+              type="button"
+              [disabled]="legacyOnly()"
+              (click)="insertSymbol(operation.value, editorElement)"
+              [attr.aria-label]="operation.label"
+              [title]="operation.label"
+            >
+              {{
+                operation.value === '*'
+                  ? '×'
+                  : operation.value === '/'
+                    ? '÷'
+                    : operation.value === '-'
+                      ? '−'
+                      : operation.value
+              }}
+            </button>
+          }
         </div>
-        @if (schemaFeedback(); as message) {
-          <p class="schema-feedback" role="status">{{ message }}</p>
+        <div class="constant-row">
+          <label for="formula-number">Thêm một số</label>
+          <input
+            #numberElement
+            id="formula-number"
+            type="text"
+            inputmode="decimal"
+            maxlength="33"
+            placeholder="Ví dụ: 100 hoặc 0,5"
+            [value]="constant()"
+            (input)="constant.set(numberElement.value)"
+            (keydown.enter)="$event.preventDefault(); insertConstant(editorElement)"
+            [attr.aria-invalid]="!!constantError()"
+            aria-describedby="constant-error"
+          />
+          <button
+            type="button"
+            class="small-button"
+            [disabled]="legacyOnly()"
+            (click)="insertConstant(editorElement)"
+          >
+            Chèn số
+          </button>
+        </div>
+        <p class="field-error" id="constant-error" role="status">{{ constantError() }}</p>
+      </section>
+
+      <details class="try-section">
+        <summary>3. Tính thử bằng số liệu tự nhập</summary>
+        <p class="hint">
+          Số liệu minh họa chỉ dùng tại đây, không ghi vào dữ liệu tài chính của bạn. Kết quả minh
+          họa có thể được làm tròn khi hiển thị.
+        </p>
+        @for (variable of usedVariables(); track variable.name) {
+          <div class="field">
+            <label [for]="'sample-' + variable.name">{{ variable.label }}</label>
+            <input
+              #sampleElement
+              [id]="'sample-' + variable.name"
+              type="text"
+              inputmode="decimal"
+              [value]="sampleValues()[variable.name] || ''"
+              (input)="setSampleValue(variable.name, sampleElement.value)"
+              (keydown.enter)="$event.preventDefault(); runPreview()"
+            />
+          </div>
         }
-      </div>
-      <div class="field">
-        <label for="formula-description">Mô tả</label>
+        <button
+          type="button"
+          class="small-button"
+          [disabled]="!previewAllowed()"
+          (click)="runPreview()"
+        >
+          Tính thử
+        </button>
+        @if (previewResult() !== null) {
+          <p class="preview-result" role="status">
+            Kết quả minh họa: <strong>{{ previewResult() | number: '1.0-6' }}</strong>
+            {{ template()?.unit === 'PERCENT' ? '%' : template()?.unit === 'MONTH' ? 'tháng' : '' }}
+          </p>
+        }
+        @if (previewError()) {
+          <p class="field-error" role="alert">{{ previewError() }}</p>
+        }
+      </details>
+      <div class="field description-field">
+        <label for="formula-description">Mô tả công thức</label>
         <textarea
           id="formula-description"
-          name="description"
           rows="3"
+          placeholder="Giải thích ý nghĩa và mục đích của cách tính…"
           formControlName="description"
         ></textarea>
       </div>
+      <details class="metadata" [open]="!!fieldError('code') || !!fieldError('version')">
+        <summary>Thông tin lưu trữ</summary>
+        <div class="field-row">
+          <div class="field">
+            <label for="formula-code">Mã quản lý</label
+            ><input
+              id="formula-code"
+              type="text"
+              formControlName="code"
+              [attr.aria-invalid]="!!fieldError('code')"
+              aria-describedby="formula-code-error"
+            />
+            <p class="field-error" id="formula-code-error">{{ fieldError('code') }}</p>
+          </div>
+          <div class="field">
+            <label for="formula-version">Phiên bản</label
+            ><input
+              id="formula-version"
+              type="number"
+              min="1"
+              [max]="maximumVersion"
+              step="1"
+              formControlName="version"
+              [attr.aria-invalid]="!!fieldError('version')"
+              aria-describedby="formula-version-error"
+            />
+            <p class="field-error" id="formula-version-error">{{ fieldError('version') }}</p>
+          </div>
+        </div>
+      </details>
+      <details class="technical-details">
+        <summary>Thông tin kỹ thuật</summary>
+        <pre>{{ form.controls.expression.value }}</pre>
+        <pre>{{ schema() | json }}</pre>
+        @if (fieldError('inputSchema'); as message) {
+          <p class="field-error" role="alert">{{ message }}</p>
+        }
+      </details>
       @if (error(); as message) {
         <p class="error-message" role="alert">{{ message }}</p>
       }
       <footer class="form-actions">
-        <button class="primary-button" type="submit" [disabled]="busy() || blocked()">
-          {{ busy() ? 'Đang tạo…' : source() ? 'Tạo phiên bản mới' : 'Tạo công thức' }}
+        <button
+          class="primary-button"
+          type="submit"
+          [disabled]="busy() || blocked() || pendingAction() !== null"
+        >
+          {{ busy() ? 'Đang lưu…' : source() ? 'Tạo phiên bản mới' : 'Tạo công thức' }}
         </button>
-        <button type="button" class="secondary-button" [disabled]="busy()" (click)="cancel.emit()">
+        <button type="button" class="small-button" [disabled]="busy()" (click)="cancel.emit()">
           Hủy
         </button>
       </footer>
