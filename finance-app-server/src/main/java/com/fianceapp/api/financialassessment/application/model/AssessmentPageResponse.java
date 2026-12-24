@@ -1,5 +1,6 @@
 package com.fianceapp.api.financialassessment.application.model;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fianceapp.api.financialassessment.domain.model.AssessmentStatus;
 import com.fianceapp.api.financialassessment.domain.model.FinancialAssessment;
 
@@ -19,6 +20,13 @@ public record AssessmentPageResponse(List<Item> content, int page, int size,
 
     public record Item(Long id, LocalDate periodStart, LocalDate periodEnd, AssessmentStatus status,
                        LocalDateTime completedAt, BigDecimal totalScore) {
+        @JsonProperty("grade")
+        public AssessmentGradeResponse grade() {
+            return status == AssessmentStatus.COMPLETED
+                    ? AssessmentGradeResponse.fromRoundedScore(totalScore)
+                    : null;
+        }
+
         private static Item from(FinancialAssessment assessment) {
             BigDecimal score = assessment.getTotalScore();
             BigDecimal roundedScore = score == null ? null : score.setScale(0, RoundingMode.HALF_UP);

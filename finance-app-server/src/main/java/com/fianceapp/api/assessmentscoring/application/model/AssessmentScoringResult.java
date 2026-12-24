@@ -1,5 +1,8 @@
 package com.fianceapp.api.assessmentscoring.application.model;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fianceapp.api.financialassessment.application.model.AssessmentGradeResponse;
+
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDateTime;
@@ -13,6 +16,11 @@ public record AssessmentScoringResult(long assessmentId, LocalDateTime completed
     public AssessmentScoringResult {
         totalScore = roundScore(totalScore, TOTAL_SCORE_SCALE);
         criteria = List.copyOf(criteria);
+    }
+
+    @JsonProperty("grade")
+    public AssessmentGradeResponse grade() {
+        return AssessmentGradeResponse.fromRoundedScore(totalScore);
     }
 
     public record CriterionResult(long modelCriterionId, String code, String name, BigDecimal score,
