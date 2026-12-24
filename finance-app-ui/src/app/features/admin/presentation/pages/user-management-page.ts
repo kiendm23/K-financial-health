@@ -26,6 +26,7 @@ export class UserManagementPage {
   protected readonly detailLoading = signal(false);
   protected readonly detailError = signal('');
   protected readonly saving = signal(false);
+  protected readonly pendingStatus = signal<boolean | null>(null);
   protected readonly notice = signal('');
   protected readonly busy = computed(() => this.listLoading() || this.detailLoading() || this.saving());
 
@@ -45,15 +46,18 @@ export class UserManagementPage {
     if (!this.busy()) void this.load(page);
   }
 
-  protected async showDetails(userId: string): Promise<void> {
+  protected async showDetails(userId: string, requestStatus = false): Promise<void> {
     if (this.busy()) return;
+    this.pendingStatus.set(null);
     this.panelOpen.set(true);
     this.account.set(null);
     this.detailError.set('');
     this.notice.set('');
     this.detailLoading.set(true);
     try {
-      this.account.set(await this.api.get(userId));
+      const account = await this.api.get(userId);
+      this.account.set(account);
+      if (requestStatus) this.pendingStatus.set(!account.active);
     } catch (error) {
       this.detailError.set(this.message(error, 'Không tải được thông tin tài khoản. Vui lòng thử lại.'));
     } finally {
@@ -63,21 +67,36 @@ export class UserManagementPage {
 
   protected closeDetails(): void {
     if (this.detailLoading() || this.saving()) return;
+    this.pendingStatus.set(null);
     this.panelOpen.set(false);
     this.account.set(null);
     this.detailError.set('');
     this.notice.set('');
   }
 
-  protected async changeStatus(): Promise<void> {
+  protected requestStatusChange(): void {
     const account = this.account();
     if (!account || this.busy()) return;
+    this.detailError.set('');
+    this.notice.set('');
+    this.pendingStatus.set(!account.active);
+  }
+
+  protected cancelStatusChange(): void {
+    if (!this.saving()) this.pendingStatus.set(null);
+  }
+
+  protected async changeStatus(): Promise<void> {
+    const account = this.account();
+    const active = this.pendingStatus();
+    if (!account || active === null || this.busy()) return;
     this.saving.set(true);
     this.detailError.set('');
     this.notice.set('');
     try {
-      const updated = await this.api.changeStatus(account.userId, !account.active);
+      const updated = await this.api.changeStatus(account.userId, active);
       this.account.set(updated);
+      this.pendingStatus.set(null);
       this.notice.set(updated.active ? 'Đã kích hoạt tài khoản.' : 'Đã vô hiệu hóa tài khoản.');
       await this.load(this.list()?.page ?? 0);
     } catch (error) {

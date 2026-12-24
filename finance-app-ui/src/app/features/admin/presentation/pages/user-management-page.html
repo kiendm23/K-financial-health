@@ -23,7 +23,7 @@
           <table>
             <thead>
               <tr><th scope="col">Tài khoản</th><th scope="col">Số điện thoại</th><th scope="col">Trạng thái</th>
-                <th scope="col"><span class="sr-only">Thao tác</span></th></tr>
+                <th scope="col" class="row-action">Thao tác</th></tr>
             </thead>
             <tbody>
               @for (row of data.content; track row.userId) {
@@ -34,6 +34,11 @@
                   <td class="row-action">
                     <button type="button" [disabled]="busy()" (click)="showDetails(row.userId)"
                       [attr.aria-label]="'Xem chi tiết tài khoản ' + row.fullName">Xem chi tiết</button>
+                    <button type="button" class="status-action" [class.danger]="row.active" [disabled]="busy()"
+                      (click)="showDetails(row.userId, true)"
+                      [attr.aria-label]="(row.active ? 'Vô hiệu hóa tài khoản ' : 'Kích hoạt tài khoản ') + row.fullName">
+                      {{ row.active ? 'Vô hiệu hóa' : 'Kích hoạt' }}
+                    </button>
                   </td>
                 </tr>
               }
@@ -73,9 +78,24 @@
           <div><dt>Cập nhật gần nhất</dt><dd>{{ current.updatedAt ? (current.updatedAt | date:'dd/MM/yyyy HH:mm') : '—' }}</dd></div>
           <div><dt>Trạng thái</dt><dd><span class="status" [class.active]="current.active">{{ statusLabel(current.active) }}</span></dd></div>
         </dl>
-        <button class="primary" [class.deactivate]="current.active" type="button" [disabled]="busy()" (click)="changeStatus()">
-          {{ saving() ? 'Đang cập nhật…' : current.active ? 'Vô hiệu hóa tài khoản' : 'Kích hoạt tài khoản' }}
-        </button>
+        @if (pendingStatus() !== null) {
+          <section class="confirmation" aria-labelledby="status-confirmation">
+            <h3 id="status-confirmation">{{ pendingStatus() ? 'Kích hoạt tài khoản này?' : 'Vô hiệu hóa tài khoản này?' }}</h3>
+            <p>{{ pendingStatus()
+              ? 'Tài khoản sẽ có thể đăng nhập và sử dụng ứng dụng trở lại.'
+              : 'Tài khoản sẽ không thể đăng nhập hoặc tiếp tục sử dụng các chức năng cần xác thực.' }}</p>
+            <div class="confirmation-actions">
+              <button type="button" [disabled]="busy()" (click)="cancelStatusChange()">Hủy</button>
+              <button class="primary" [class.deactivate]="!pendingStatus()" type="button" [disabled]="busy()" (click)="changeStatus()">
+                {{ saving() ? 'Đang cập nhật…' : pendingStatus() ? 'Xác nhận kích hoạt' : 'Xác nhận vô hiệu hóa' }}
+              </button>
+            </div>
+          </section>
+        } @else {
+          <button class="primary" [class.deactivate]="current.active" type="button" [disabled]="busy()" (click)="requestStatusChange()">
+            {{ current.active ? 'Vô hiệu hóa tài khoản' : 'Kích hoạt tài khoản' }}
+          </button>
+        }
         @if (notice()) { <p class="notice" role="status">{{ notice() }}</p> }
       }
     </aside>
