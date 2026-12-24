@@ -45,6 +45,10 @@ public record User(Long id, String email, String phoneNumber, String passwordHas
                 newAvatarUrl == null ? avatarUrl : newAvatarUrl, createdAt, now);
     }
 
+    public User withActiveStatus(boolean active, LocalDateTime now) {
+        return new User(id, email, phoneNumber, passwordHash, fullName, role, active, avatarUrl, createdAt, now);
+    }
+
     private static void requireText(String value, String field, int min, int max) {
         if (value == null || value.strip().length() < min || value.strip().length() > max) {
             throw new IllegalArgumentException(field + " phải có từ " + min + " đến " + max + " ký tự.");

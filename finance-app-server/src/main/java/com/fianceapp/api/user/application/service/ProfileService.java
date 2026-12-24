@@ -12,6 +12,7 @@ import com.fianceapp.api.user.domain.model.User;
 import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.Objects;
+import java.util.Optional;
 
 public class ProfileService implements ProfileUseCase {
     private final UserRepository users;
@@ -26,18 +27,21 @@ public class ProfileService implements ProfileUseCase {
 
     @Override
     public UserProfileResponse getProfile(Long userId) {
-        return UserProfileResponse.from(findActiveUser(userId));
+        return UserProfileResponse.from(requireActiveUser(users.findById(userId)));
     }
 
     @Override
     public UserProfileResponse updateProfile(Long userId, UpdateProfileRequest request) {
         Objects.requireNonNull(request, "Dữ liệu cập nhật không được null.");
-        return transactions.required(() -> UserProfileResponse.from(users.save(findActiveUser(userId)
-                .updateProfile(request.fullName(), request.avatarUrl(), LocalDateTime.now(clock)))));
+        return transactions.required(() -> {
+            var user = requireActiveUser(users.findByIdForUpdate(userId));
+            var updated = user.updateProfile(request.fullName(), request.avatarUrl(), LocalDateTime.now(clock));
+            return UserProfileResponse.from(users.save(updated));
+        });
     }
 
-    private User findActiveUser(Long userId) {
-        User user = users.findById(userId).orElseThrow(() ->
+    private static User requireActiveUser(Optional<User> account) {
+        User user = account.orElseThrow(() ->
                 new UserException(UserError.USER_NOT_FOUND, "Không tìm thấy người dùng."));
         if (!user.active()) {
             throw new UserException(UserError.ACCOUNT_DISABLED, "Tài khoản đã bị vô hiệu hóa.");

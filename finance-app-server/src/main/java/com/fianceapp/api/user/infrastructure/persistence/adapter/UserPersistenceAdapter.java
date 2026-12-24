@@ -1,9 +1,13 @@
 package com.fianceapp.api.user.infrastructure.persistence.adapter;
 
+import com.fianceapp.api.user.application.model.UserPage;
 import com.fianceapp.api.user.application.repository.UserRepository;
+import com.fianceapp.api.user.domain.model.Role;
 import com.fianceapp.api.user.domain.model.User;
 import com.fianceapp.api.user.infrastructure.persistence.entity.UserJpaEntity;
 import com.fianceapp.api.user.infrastructure.persistence.repository.SpringDataUserRepository;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Repository;
 
 import java.util.Optional;
@@ -19,6 +23,28 @@ public class UserPersistenceAdapter implements UserRepository {
     @Override
     public Optional<User> findById(Long id) {
         return repository.findById(id).map(UserJpaEntity::toDomain);
+    }
+
+    @Override
+    public Optional<User> findByIdForUpdate(Long id) {
+        return repository.findByIdForUpdate(id).map(UserJpaEntity::toDomain);
+    }
+
+    @Override
+    public Optional<User> findByIdAndRole(Long id, Role role) {
+        return repository.findByIdAndRole(id, role).map(UserJpaEntity::toDomain);
+    }
+
+    @Override
+    public Optional<User> findByIdAndRoleForUpdate(Long id, Role role) {
+        return repository.findByIdAndRoleForUpdate(id, role).map(UserJpaEntity::toDomain);
+    }
+
+    @Override
+    public UserPage findByRole(Role role, Boolean active, int page, int size) {
+        var pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "id"));
+        var result = repository.findByRoleAndStatus(role, active, pageable);
+        return new UserPage(result.map(UserJpaEntity::toDomain).getContent(), result.getTotalElements());
     }
 
     @Override
